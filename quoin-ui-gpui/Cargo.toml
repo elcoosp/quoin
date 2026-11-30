@@ -14,7 +14,7 @@ license = "MIT"
 quoin-ui = { path = "../quoin-ui" }
 log = "0.4"
 gpui = { package = "gpui-pre", version = "=0.3.14" }
-gpui-component = "0.11.0"
+gpui-component = "0.12.0"
 
 [lints]
 workspace = true
