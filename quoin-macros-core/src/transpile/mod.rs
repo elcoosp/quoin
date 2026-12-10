@@ -37,7 +37,6 @@ pub mod tailwind_grsx;
 pub mod theme_tokens;
 
 use syn::visit::Visit;
-use syn::visit_mut::VisitMut;
 
 /// Collect all single-segment path idents from an expression, skipping nested closures.
 pub fn collect_handler_idents(expr: &syn::Expr) -> Vec<proc_macro2::Ident> {
@@ -65,14 +64,10 @@ pub fn collect_block_idents(block: &syn::Block) -> Vec<proc_macro2::Ident> {
 /// Ensure the outermost closure has `move`. Non-closure exprs are returned unchanged.
 #[must_use]
 pub fn force_move_on_closure(expr: &syn::Expr) -> syn::Expr {
-    struct ForceMove;
-    impl VisitMut for ForceMove {
-        fn visit_expr_closure_mut(&mut self, closure: &mut syn::ExprClosure) {
-            closure.capture = Some(syn::Token![move](proc_macro2::Span::call_site()));
-        }
-    }
     let mut expr = expr.clone();
-    ForceMove.visit_expr_mut(&mut expr);
+    if let syn::Expr::Closure(closure) = &mut expr {
+        closure.capture = Some(syn::Token![move](proc_macro2::Span::call_site()));
+    }
     expr
 }
 
