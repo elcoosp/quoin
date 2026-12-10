@@ -16,7 +16,6 @@ categories = ["gui", "asynchronous", "rust-patterns"]
 futures-core = "0.3"
 futures-channel = { version = "0.3", default-features = false, features = ["std"] }
 futures-util = { version = "0.3", default-features = false, features = ["std", "async-await"] }
-send_wrapper = "0.6"
 # Native fallback timer for `Executor::sleep` (background timer thread,
 # no ambient async runtime required).
 futures-timer = "3.0"

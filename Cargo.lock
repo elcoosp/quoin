@@ -9233,7 +9233,6 @@ dependencies = [
  "futures-util",
  "gloo-timers 0.4.0",
  "js-sys",
- "send_wrapper",
  "tokio",
  "trybuild",
  "wasm-bindgen",
@@ -9348,7 +9347,6 @@ dependencies = [
  "syn 2.0.119",
  "syn 3.0.9",
  "thiserror 2.0.21",
- "uuid",
 ]
 
 [[package]]
