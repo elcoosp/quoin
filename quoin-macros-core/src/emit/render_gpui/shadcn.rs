@@ -113,7 +113,10 @@ pub(crate) fn emit_card_title(el: &Element) -> TokenStream {
 
 /// `card_description` — muted supporting text under the title.
 pub(crate) fn emit_card_description(el: &Element) -> TokenStream {
-    let chain = shim_chrome(quote! { ::gpui_kit::div() }, "text-sm text-muted-foreground");
+    let chain = shim_chrome(
+        quote! { ::gpui_kit::div() },
+        "text-sm text-muted-foreground",
+    );
     finish_with_class_children_handlers(el, chain)
 }
 
@@ -183,7 +186,10 @@ pub(crate) fn emit_alert_title(el: &Element) -> TokenStream {
 
 /// `alert_description` — the alert's muted body text.
 pub(crate) fn emit_alert_description(el: &Element) -> TokenStream {
-    let chain = shim_chrome(quote! { ::gpui_kit::div() }, "text-sm text-muted-foreground");
+    let chain = shim_chrome(
+        quote! { ::gpui_kit::div() },
+        "text-sm text-muted-foreground",
+    );
     finish_with_class_children_handlers(el, chain)
 }
 

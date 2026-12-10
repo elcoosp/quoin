@@ -374,7 +374,10 @@ mod tests {
             ("bg-primary", ".bg(gpui_kit::rgb(6514417))"),
             ("bg-secondary", ".bg(gpui_kit::rgb(1976635))"),
             ("text-secondary", ".text_color(gpui_kit::rgb(9741240))"),
-            ("text-muted-foreground", ".text_color(gpui_kit::rgb(9741240))"),
+            (
+                "text-muted-foreground",
+                ".text_color(gpui_kit::rgb(9741240))",
+            ),
             ("bg-destructive", ".bg(gpui_kit::rgb(4524554))"),
             ("bg-card", ".bg(gpui_kit::rgb(1976635))"),
             ("text-popover", ".text_color(gpui_kit::rgb(1976635))"),
