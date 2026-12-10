@@ -16,7 +16,7 @@ use super::try_transpile_class;
 /// - `class: "…"` — extra classes
 pub(crate) fn emit_clipboard_button(el: &Element) -> TokenStream {
     let Some(copy_text) = find_arg_expr(el, "value").or(find_arg_expr(el, "copy_text")) else {
-        return quote! { ::gpui::div().child("clipboard_button: missing value") };
+        return quote! { ::gpui_kit::div().child("clipboard_button: missing value") };
     };
     let id = find_arg_string(el, "id").unwrap_or_else(|| "clipboard".to_string());
 

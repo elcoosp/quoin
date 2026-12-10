@@ -11,9 +11,9 @@
 //! does not change GPUI output on existing fixtures. The lowering therefore
 //! reproduces the pre-IR token shapes exactly:
 //!
-//! - palette colors emit hex literals (`.bg(gpui::rgb(0x6b7280))`),
+//! - palette colors emit hex literals (`.bg(gpui_kit::rgb(0x6b7280))`),
 //! - theme tokens and arbitrary colors emit decimal literals
-//!   (`.bg(gpui::rgb(1982587))`), exactly as the old tables did,
+//!   (`.bg(gpui_kit::rgb(1982587))`), exactly as the old tables did,
 //! - named font sizes map back onto the named GPUI methods
 //!   (`.text_xs()` for `text-xs`),
 //! - named weights map onto `FontWeight::THIN`-style constants.
@@ -126,7 +126,7 @@ fn finish(chain: TokenStream, styles: &TranspiledStyles) -> TokenStream {
             let mut __el = #chain;
             let __class_str = #class_expr;
             {
-                let __style = ::gpui::Styled::style(&mut __el);
+                let __style = ::gpui_kit::Styled::style(&mut __el);
                 *__style = __quoin_rsx_runtime::tailwind(
                     ::core::mem::take(__style),
                     &__class_str,
@@ -215,10 +215,10 @@ fn f32_lit(value: f32) -> TokenStream {
     lit.to_token_stream()
 }
 
-/// The GPUI token for one pixel literal: `gpui::px(4.0)`.
+/// The GPUI token for one pixel literal: `gpui_kit::px(4.0)`.
 fn px(value: f32) -> TokenStream {
     let lit = f32_lit(value);
-    quote! { gpui::px(#lit) }
+    quote! { gpui_kit::px(#lit) }
 }
 
 /// Emits a decimal `u32` (the pre-IR token-table form for theme tokens and
@@ -250,10 +250,10 @@ fn color_expr(hex: quoin_style::HexLit) -> TokenStream {
     if hex.alpha() == 0xff {
         let rgb = hex.value >> 8;
         let lit = decimal(rgb);
-        quote! { gpui::rgb(#lit) }
+        quote! { gpui_kit::rgb(#lit) }
     } else {
         let lit = decimal(hex.value);
-        quote! { gpui::rgba(#lit) }
+        quote! { gpui_kit::rgba(#lit) }
     }
 }
 
@@ -261,13 +261,13 @@ fn color_expr(hex: quoin_style::HexLit) -> TokenStream {
 fn bg_color(col: &Col) -> TokenStream {
     match col {
         Col::Rgb(hex) => color_expr_preserving_palette(*hex),
-        Col::Transparent => quote! { gpui::transparent_black() },
-        Col::White => quote! { gpui::white() },
-        Col::Black => quote! { gpui::black() },
+        Col::Transparent => quote! { gpui_kit::transparent_black() },
+        Col::White => quote! { gpui_kit::white() },
+        Col::Black => quote! { gpui_kit::black() },
         Col::Token(token) => {
             let surface = token.surface_hex();
             let lit = decimal(surface.value >> 8);
-            quote! { gpui::rgb(#lit) }
+            quote! { gpui_kit::rgb(#lit) }
         }
     }
 }
@@ -276,13 +276,13 @@ fn bg_color(col: &Col) -> TokenStream {
 fn text_color(col: &Col) -> TokenStream {
     match col {
         Col::Rgb(hex) => color_expr_preserving_palette(*hex),
-        Col::Transparent => quote! { gpui::transparent_black() },
-        Col::White => quote! { gpui::white() },
-        Col::Black => quote! { gpui::black() },
+        Col::Transparent => quote! { gpui_kit::transparent_black() },
+        Col::White => quote! { gpui_kit::white() },
+        Col::Black => quote! { gpui_kit::black() },
         Col::Token(token) => {
             let text = token.text_hex();
             let lit = decimal(text.value >> 8);
-            quote! { gpui::rgb(#lit) }
+            quote! { gpui_kit::rgb(#lit) }
         }
     }
 }
@@ -295,7 +295,7 @@ fn color_expr_preserving_palette(hex: quoin_style::HexLit) -> TokenStream {
         color_expr(hex)
     } else {
         let lit = hex_literal(hex);
-        quote! { gpui::rgb(#lit) }
+        quote! { gpui_kit::rgb(#lit) }
     }
 }
 
@@ -593,15 +593,15 @@ pub fn decl_to_gpui_tokens(decl: &Decl) -> TokenStream {
         }
         Decl::TextSize(v) => text_size_tokens(*v),
         Decl::TextWeight(w) => match w.0 {
-            100 => quote! { .font_weight(gpui::FontWeight::THIN) },
-            300 => quote! { .font_weight(gpui::FontWeight::LIGHT) },
-            400 => quote! { .font_weight(gpui::FontWeight::NORMAL) },
-            500 => quote! { .font_weight(gpui::FontWeight::MEDIUM) },
-            600 => quote! { .font_weight(gpui::FontWeight::SEMIBOLD) },
-            700 => quote! { .font_weight(gpui::FontWeight::BOLD) },
+            100 => quote! { .font_weight(gpui_kit::FontWeight::THIN) },
+            300 => quote! { .font_weight(gpui_kit::FontWeight::LIGHT) },
+            400 => quote! { .font_weight(gpui_kit::FontWeight::NORMAL) },
+            500 => quote! { .font_weight(gpui_kit::FontWeight::MEDIUM) },
+            600 => quote! { .font_weight(gpui_kit::FontWeight::SEMIBOLD) },
+            700 => quote! { .font_weight(gpui_kit::FontWeight::BOLD) },
             other => {
                 let lit = f32_lit(f32::from(other));
-                quote! { .font_weight(gpui::FontWeight::new(#lit)) }
+                quote! { .font_weight(gpui_kit::FontWeight::new(#lit)) }
             }
         },
         Decl::TextAlign(a) => match a {

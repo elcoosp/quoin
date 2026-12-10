@@ -44,7 +44,7 @@ pub(crate) fn emit_tabs(el: &Element) -> TokenStream {
             let __active: usize = #active_expr;
             let __on_click = ::std::rc::Rc::new(#on_click_with_move);
             let mut __bar = ::gpui_kit::component::tab::TabBar::new(#id).selected_index(__active);
-            __bar = __bar.on_click(move |__selected: &usize, _: &mut ::gpui::Window, _: &mut ::gpui::App| {
+            __bar = __bar.on_click(move |__selected: &usize, _: &mut ::gpui_kit::Window, _: &mut ::gpui_kit::App| {
                 (__on_click)(*__selected);
             });
             #(

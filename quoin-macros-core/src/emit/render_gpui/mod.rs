@@ -145,7 +145,7 @@ fn emit_element_inner(el: &Element) -> TokenStream {
 
 pub(crate) fn emit_nodes(nodes: &[RenderNode]) -> TokenStream {
     let node_tokens: Vec<TokenStream> = nodes.iter().map(emit_render).collect();
-    quote! { ::gpui::div().children(vec![#(#node_tokens),*]) }
+    quote! { ::gpui_kit::div().children(vec![#(#node_tokens),*]) }
 }
 
 #[cfg_attr(

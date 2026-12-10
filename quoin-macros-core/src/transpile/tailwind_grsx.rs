@@ -107,11 +107,11 @@ fn raw_is_scroll_class(class: &str) -> bool {
 
 /// Qualifies the bare GPUI value constructors gpui-rsx's engine emits
 /// (`px(…)`, `rems(…)`, `relative(…)`, `rgb(…)`, `rgba(…)` and
-/// `FontWeight::…`) with the fully-qualified `::gpui::` path, matching how
-/// the default engine lowers values (`gpui::px(16.0)`).
+/// `FontWeight::…`) with the fully-qualified `::gpui_kit::` path, matching how
+/// the default engine lowers values (`gpui_kit::px(16.0)`).
 ///
 /// quoin's macro output must be self-contained: gpui-rsx's own `rsx!` relies
-/// on a `use gpui::*` at the call site, which quoin's `quoin_render!` cannot
+/// on a `use gpui_kit::*` at the call site, which quoin's `quoin_render!` cannot
 /// assume. The traversal recurses into groups and preserves every span.
 fn qualify_gpui_values(tokens: TokenStream) -> TokenStream {
     use proc_macro2::{Delimiter, Group, Spacing, TokenTree};
@@ -119,7 +119,7 @@ fn qualify_gpui_values(tokens: TokenStream) -> TokenStream {
     const CONSTRUCTORS: [&str; 5] = ["px", "rems", "relative", "rgb", "rgba"];
 
     fn global_path_prefix() -> Vec<TokenTree> {
-        // `::gpui::` — the leading root plus the member separator.
+        // `::gpui_kit::` — the leading root plus the member separator.
         let colon1 = proc_macro2::Punct::new(':', Spacing::Joint);
         let colon2 = proc_macro2::Punct::new(':', Spacing::Alone);
         let gpui = proc_macro2::Ident::new("gpui", proc_macro2::Span::call_site());
@@ -332,13 +332,13 @@ mod tests {
     fn known_classes_keep_the_default_lowering() {
         let cases = [
             ("flex", ".flex()"),
-            ("gap-4", ".gap(gpui::px(16.0))"),
-            ("p-4", ".p(gpui::px(16.0))"),
-            ("bg-gray-900", ".bg(gpui::rgb(0x111827))"),
-            ("text-white", ".text_color(gpui::white())"),
+            ("gap-4", ".gap(gpui_kit::px(16.0))"),
+            ("p-4", ".p(gpui_kit::px(16.0))"),
+            ("bg-gray-900", ".bg(gpui_kit::rgb(0x111827))"),
+            ("text-white", ".text_color(gpui_kit::white())"),
             ("text-2xl", ".text_2xl()"),
-            ("font-bold", ".font_weight(gpui::FontWeight::BOLD)"),
-            ("rounded-md", ".rounded(gpui::px(6.0))"),
+            ("font-bold", ".font_weight(gpui_kit::FontWeight::BOLD)"),
+            ("rounded-md", ".rounded(gpui_kit::px(6.0))"),
             ("border-b", ".border_b_1()"),
             ("w-full", ".w_full()"),
             ("opacity-50", ".opacity(0.5)"),
@@ -365,19 +365,19 @@ mod tests {
         let styles = transpile_class("hover:bg-gray-800");
         assert!(styles.errors.is_empty());
         assert!(styles.normal.is_empty());
-        assert_eq!(token_string(&styles.hover), ".bg(gpui::rgb(0x1f2937))");
+        assert_eq!(token_string(&styles.hover), ".bg(gpui_kit::rgb(0x1f2937))");
     }
 
     #[test]
     fn theme_tokens_keep_their_baked_hexes() {
         let cases = [
-            ("bg-primary", ".bg(gpui::rgb(6514417))"),
-            ("bg-secondary", ".bg(gpui::rgb(1976635))"),
-            ("text-secondary", ".text_color(gpui::rgb(9741240))"),
-            ("text-muted-foreground", ".text_color(gpui::rgb(9741240))"),
-            ("bg-destructive", ".bg(gpui::rgb(4524554))"),
-            ("bg-card", ".bg(gpui::rgb(1976635))"),
-            ("text-popover", ".text_color(gpui::rgb(1976635))"),
+            ("bg-primary", ".bg(gpui_kit::rgb(6514417))"),
+            ("bg-secondary", ".bg(gpui_kit::rgb(1976635))"),
+            ("text-secondary", ".text_color(gpui_kit::rgb(9741240))"),
+            ("text-muted-foreground", ".text_color(gpui_kit::rgb(9741240))"),
+            ("bg-destructive", ".bg(gpui_kit::rgb(4524554))"),
+            ("bg-card", ".bg(gpui_kit::rgb(1976635))"),
+            ("text-popover", ".text_color(gpui_kit::rgb(1976635))"),
         ];
         for (class, expected) in cases {
             let styles = transpile_class(class);
@@ -398,7 +398,7 @@ mod tests {
         assert!(styles.errors.is_empty());
         assert_eq!(
             token_string(&styles.normal),
-            ".text_color(::gpui::rgb(6333946u32))"
+            ".text_color(::gpui_kit::rgb(6333946u32))"
         );
 
         let styles = transpile_class("w-1/2 border-t-2");
@@ -556,7 +556,7 @@ mod tests {
         // End-to-end through the dispatch: a non-literal class expression
         // produces the dynamic styles rather than `None` (the silent drop).
         let expr: syn::Expr = syn::parse_str("some_signal.get()").expect("parses");
-        let styles = super::super::super::emit::render_gpui::try_transpile_class(&expr)
+        let styles = super::super::super::emit::render_gpui_kit::try_transpile_class(&expr)
             .expect("dynamic classes must resolve under the flag");
         assert!(styles.dynamic.is_some());
     }

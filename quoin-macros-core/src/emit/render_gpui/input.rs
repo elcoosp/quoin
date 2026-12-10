@@ -40,9 +40,9 @@ pub(crate) fn emit_input(el: &Element) -> TokenStream {
 
     let Some(value_expr) = find_arg_expr(el, "value") else {
         let mut chain = quote! {
-            ::gpui::div().rounded(::gpui::px(6.0)).px(::gpui::px(12.0)).py(::gpui::px(8.0))
-                .bg(::gpui::rgb(0x1f2937)).border_1().border_color(::gpui::rgb(0x374151))
-                .text_color(::gpui::rgb(0x9ca3af)).child(#placeholder)
+            ::gpui_kit::div().rounded(::gpui_kit::px(6.0)).px(::gpui_kit::px(12.0)).py(::gpui_kit::px(8.0))
+                .bg(::gpui_kit::rgb(0x1f2937)).border_1().border_color(::gpui_kit::rgb(0x374151))
+                .text_color(::gpui_kit::rgb(0x9ca3af)).child(#placeholder)
         };
         if let Some(class_expr) = find_arg_expr(el, "class")
             && let Some(styles) = try_transpile_class(class_expr)
@@ -63,9 +63,9 @@ pub(crate) fn emit_input(el: &Element) -> TokenStream {
 
     let Some(value_ident) = value_ident else {
         let mut chain = quote! {
-            ::gpui::div().rounded(::gpui::px(6.0)).px(::gpui::px(12.0)).py(::gpui::px(8.0))
-                .bg(::gpui::rgb(0x1f2937)).border_1().border_color(::gpui::rgb(0x374151))
-                .text_color(::gpui::rgb(0xffffff)).child(#value_expr)
+            ::gpui_kit::div().rounded(::gpui_kit::px(6.0)).px(::gpui_kit::px(12.0)).py(::gpui_kit::px(8.0))
+                .bg(::gpui_kit::rgb(0x1f2937)).border_1().border_color(::gpui_kit::rgb(0x374151))
+                .text_color(::gpui_kit::rgb(0xffffff)).child(#value_expr)
         };
         if let Some(class_expr) = find_arg_expr(el, "class")
             && let Some(styles) = try_transpile_class(class_expr)
@@ -85,7 +85,7 @@ pub(crate) fn emit_input(el: &Element) -> TokenStream {
     }
 
     let input_construction = if has_class {
-        quote! { ::gpui::div()#wrapper_styles.child(quoin::Input::new(&__entity).appearance(false) #prefix_tokens #cleanable_tokens #size_tokens) }
+        quote! { ::gpui_kit::div()#wrapper_styles.child(quoin::Input::new(&__entity).appearance(false) #prefix_tokens #cleanable_tokens #size_tokens) }
     } else {
         quote! { quoin::Input::new(&__entity) #prefix_tokens #cleanable_tokens #size_tokens }
     };

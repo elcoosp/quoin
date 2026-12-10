@@ -7,7 +7,7 @@ use syn::Expr;
 
 /// Per-compilation counter giving `data_table`s without an explicit `id:` a
 /// deterministic persistence key (same scheme as scroll divs in
-/// [`crate::emit::render_gpui::generic`]).
+/// [`crate::emit::render_gpui_kit::generic`]).
 fn next_table_site() -> usize {
     use std::sync::atomic::{AtomicUsize, Ordering};
     static SITE: AtomicUsize = AtomicUsize::new(0);
@@ -64,7 +64,7 @@ pub(crate) fn emit_data_table(el: &Element) -> TokenStream {
             c.width
                 .map(|w| {
                     let lit = proc_macro2::Literal::f32_suffixed(w);
-                    quote! { Some(::gpui::px(#lit)) }
+                    quote! { Some(::gpui_kit::px(#lit)) }
                 })
                 .unwrap_or(quote! { None })
         })
@@ -185,7 +185,7 @@ fn renderer_closures(columns: &[ColumnDef], row_ty: &syn::Type) -> Vec<TokenStre
                         let __row = __any
                             .downcast_ref::<#row_ty>()
                             .expect("data_table row type mismatch");
-                        ::gpui::IntoElement::into_any_element((__closure)(__row))
+                        ::gpui_kit::IntoElement::into_any_element((__closure)(__row))
                     })
                 }
             }
