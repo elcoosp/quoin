@@ -72,12 +72,18 @@ pub use quoin_core::keys;
 #[cfg(feature = "gpui")]
 pub use quoin_gpui::*;
 #[cfg(feature = "gpui")]
-pub use quoin_ui_gpui::{QuoinInputManager, QuoinScrollManager, QuoinTableManager};
+pub use quoin_ui_gpui::{
+    Input, InputState, QuoinClosureTableDelegate, QuoinInputManager, QuoinScrollManager,
+    QuoinTableManager,
+};
 
 #[cfg(feature = "gpui-fast")]
 pub use quoin_gpui::*;
 #[cfg(feature = "gpui-fast")]
-pub use quoin_ui_gpui::{QuoinInputManager, QuoinScrollManager, QuoinTableManager};
+pub use quoin_ui_gpui::{
+    Input, InputState, QuoinClosureTableDelegate, QuoinInputManager, QuoinScrollManager,
+    QuoinTableManager,
+};
 
 // ── Dioxus adapter ─────────────────────────────────────────────────────────
 
