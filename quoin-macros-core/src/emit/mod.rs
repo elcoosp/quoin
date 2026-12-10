@@ -138,9 +138,9 @@ impl FrameworkEmitter for Emitter {
 ))]
 mod gpui_impl {
     use super::{Emitter, FrameworkEmitter};
-    use crate::emit::gpui_kit::emit_component;
-    use crate::emit::render_gpui_kit::emit_render_root;
-    use crate::emit::run_app_gpui_kit::emit_run_app;
+    use crate::emit::gpui::emit_component;
+    use crate::emit::render_gpui::emit_render_root;
+    use crate::emit::run_app_gpui::emit_run_app;
     use proc_macro2::TokenStream as TokenStream2;
     use quote::quote;
     impl FrameworkEmitter for Emitter {
