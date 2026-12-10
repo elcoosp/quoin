@@ -27,6 +27,7 @@ quoin-macros-core = { path = "../quoin-macros-core" }
 [features]
 default = []
 gpui = ["quoin-macros-core/gpui"]
+gpui-fast = ["quoin-macros-core/gpui"]
 dioxus = ["quoin-macros-core/dioxus"]
 leptos = ["quoin-macros-core/leptos"]
 floem = ["quoin-macros-core/floem"]

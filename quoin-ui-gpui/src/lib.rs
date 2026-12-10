@@ -3,6 +3,20 @@
 //! Provides GPUI-specific implementations of `quoin-ui` adapter traits
 //! and render functions for UCP components.
 
+// ── Feature exclusivity & crate aliasing ─────────────────────────────────────
+
+#[cfg(all(feature = "gpui", feature = "gpui-fast"))]
+compile_error!("Only one of `gpui` or `gpui-fast` may be enabled at a time.");
+
+#[cfg(not(any(feature = "gpui", feature = "gpui-fast")))]
+compile_error!("Either `gpui` or `gpui-fast` feature must be enabled.");
+
+#[cfg(feature = "gpui")]
+extern crate gpui_pre as gpui;
+
+#[cfg(feature = "gpui-fast")]
+extern crate gpui_fast as gpui;
+
 use gpui::{Entity, Hsla, IntoElement, ParentElement, Rgba, Styled, Subscription};
 use quoin_ui::{
     ButtonAdapter, ButtonVariant, ComponentSize, DropdownMenuAdapter, QuoinTheme, TabBarAdapter,

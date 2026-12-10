@@ -18,6 +18,9 @@ pub use quoin_core::{
 #[cfg(feature = "gpui")]
 pub use quoin_gpui::*;
 
+#[cfg(feature = "gpui-fast")]
+pub use quoin_gpui::*;
+
 #[cfg(feature = "dioxus")]
 pub use quoin_dioxus::*;
 
@@ -33,6 +36,7 @@ pub use quoin_xilem::*;
 // Macros — when any framework (or explicit macros feature) is active
 #[cfg(any(
     feature = "gpui",
+    feature = "gpui-fast",
     feature = "leptos",
     feature = "dioxus",
     feature = "xilem",

@@ -65,6 +65,24 @@
 //! This crate tracks the `main` branch of the [Zed repository](https://github.com/zed-industries/zed).
 //! Breaking changes in GPUI may propagate here without a semver bump.
 
+// ── Feature exclusivity & crate aliasing ─────────────────────────────────────
+
+#[cfg(all(feature = "gpui", feature = "gpui-fast"))]
+compile_error!("Only one of `gpui` or `gpui-fast` may be enabled at a time.");
+
+#[cfg(not(any(feature = "gpui", feature = "gpui-fast")))]
+compile_error!("Either `gpui` or `gpui-fast` feature must be enabled.");
+
+#[cfg(feature = "gpui")]
+extern crate gpui_pre as gpui;
+#[cfg(feature = "gpui")]
+extern crate gpui_platform_pre as gpui_platform;
+
+#[cfg(feature = "gpui-fast")]
+extern crate gpui_fast as gpui;
+#[cfg(feature = "gpui-fast")]
+extern crate gpui_platform_fast as gpui_platform;
+
 use gpui::{AsyncWindowContext, BackgroundExecutor, Context, ForegroundExecutor, Task, WeakEntity};
 use quoin_core::join::SharedJoinHandle;
 use quoin_core::{Executor, RawTask, ReactiveContext};

@@ -13,8 +13,13 @@ license = "MIT"
 [dependencies]
 quoin-ui = { path = "../quoin-ui" }
 log = "0.4"
-gpui = { package = "gpui-pre", version = "=0.3.15" }
-gpui-component = "0.12.0"
+gpui_pre = { package = "gpui-pre", version = "=0.3.15", optional = true }
+gpui_fast = { package = "gpui-fast", version = "0.1", optional = true }
+gpui-component = { version = "0.12", optional = true }
+
+[features]
+gpui = ["dep:gpui_pre", "gpui-component/gpui-pre"]
+gpui-fast = ["dep:gpui_fast", "gpui-component/gpui-fast"]
 
 [lints]
 workspace = true

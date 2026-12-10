@@ -30,6 +30,11 @@
     all(feature = "gpui", feature = "leptos"),
     all(feature = "gpui", feature = "xilem"),
     all(feature = "gpui", feature = "floem"),
+    all(feature = "gpui", feature = "gpui-fast"),
+    all(feature = "gpui-fast", feature = "dioxus"),
+    all(feature = "gpui-fast", feature = "leptos"),
+    all(feature = "gpui-fast", feature = "xilem"),
+    all(feature = "gpui-fast", feature = "floem"),
     all(feature = "dioxus", feature = "leptos"),
     all(feature = "dioxus", feature = "xilem"),
     all(feature = "dioxus", feature = "floem"),
@@ -39,7 +44,7 @@
 ))]
 compile_error!(
     "Only one framework adapter feature may be enabled at a time. \
-     Choose exactly one: `gpui`, `dioxus`, `leptos`, `xilem`, or `floem`."
+     Choose exactly one: `gpui`, `gpui-fast`, `dioxus`, `leptos`, `xilem`, or `floem`."
 );
 
 // ── Core re-exports (always available) ─────────────────────────────────────
@@ -67,6 +72,11 @@ pub use quoin_core::keys;
 #[cfg(feature = "gpui")]
 pub use quoin_gpui::*;
 #[cfg(feature = "gpui")]
+pub use quoin_ui_gpui::*;
+
+#[cfg(feature = "gpui-fast")]
+pub use quoin_gpui::*;
+#[cfg(feature = "gpui-fast")]
 pub use quoin_ui_gpui::*;
 
 // ── Dioxus adapter ─────────────────────────────────────────────────────────
