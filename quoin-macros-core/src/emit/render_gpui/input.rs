@@ -25,7 +25,7 @@ pub(crate) fn emit_input(el: &Element) -> TokenStream {
 
     let prefix_tokens = prefix_icon.map_or(quote! {}, |icon| {
         let resolved = crate::transpile::icon_codegen::icon_variant_ident(&icon);
-        quote! { .prefix(::gpui_component::Icon::new(::gpui_component::IconName::#resolved)) }
+        quote! { .prefix(::gpui_kit::component::Icon::new(::gpui_kit::component::IconName::#resolved)) }
     });
     let cleanable_tokens = if cleanable {
         quote! { .cleanable(true) }

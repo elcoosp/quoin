@@ -37,7 +37,7 @@ pub(crate) fn emit_virtual_list(el: &Element) -> TokenStream {
             let __render = ::std::rc::Rc::new(#render_with_move);
             let __entity = cx.entity();
             let __handle = self._quoin_scroll_handles.virtual_list(#id);
-            ::gpui_component::virtual_list::v_virtual_list(
+            ::gpui_kit::component::virtual_list::v_virtual_list(
                 __entity,
                 #id,
                 __sizes,

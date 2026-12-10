@@ -82,7 +82,7 @@ pub(crate) fn emit_data_table(el: &Element) -> TokenStream {
     });
 
     let size_tokens = if small {
-        quote! { .with_size(::gpui_component::Size::Small) }
+        quote! { .with_size(::gpui_kit::component::Size::Small) }
     } else {
         quote! {}
     };
@@ -111,7 +111,7 @@ pub(crate) fn emit_data_table(el: &Element) -> TokenStream {
                     on_sort: #on_sort_tokens,
                 };
                 let __entity = cx.new(|__cx| {
-                    ::gpui_component::table::TableState::new(__delegate, window, __cx)
+                    ::gpui_kit::component::table::TableState::new(__delegate, window, __cx)
                 });
                 self._quoin_tables.insert(#id, __entity);
             }
@@ -122,7 +122,7 @@ pub(crate) fn emit_data_table(el: &Element) -> TokenStream {
                 __d.renderers = vec![#(#renderer_closures),*];
                 __d.on_sort = #on_sort_tokens;
             });
-            ::gpui_component::table::DataTable::new(&__entity)
+            ::gpui_kit::component::table::DataTable::new(&__entity)
                 .stripe(#striped)
                 .bordered(#bordered)
                 #size_tokens

@@ -325,8 +325,8 @@ fn render_impl_tokens(ast: &ComponentAst) -> TokenStream {
                 // gpui-component widget traits the emitters may reference
                 // (button variants/sizes). `as _` keeps unused imports quiet
                 // for components that never touch a styled widget.
-                use ::gpui_component::button::ButtonVariants as _;
-                use ::gpui_component::Sizable as _;
+                use ::gpui_kit::component::button::ButtonVariants as _;
+                use ::gpui_kit::component::Sizable as _;
                 #(#state_clones)*
                 #(#global_clones)*
                 #render_body

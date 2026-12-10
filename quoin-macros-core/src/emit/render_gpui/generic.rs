@@ -84,7 +84,7 @@ pub(crate) fn emit_icon(el: &Element) -> TokenStream {
         .expect("icon requires 'icon_name:' argument");
     let variant = crate::transpile::icon_codegen::icon_variant_ident(&name);
     let mut chain = quote! {
-        ::gpui_component::Icon::new(::gpui_component::IconName::#variant)
+        ::gpui_kit::component::Icon::new(::gpui_kit::component::IconName::#variant)
     };
     if let Some(class_expr) = find_arg_expr(el, "class")
         && let Some(styles) = try_transpile_class(class_expr)

@@ -28,13 +28,13 @@ pub(crate) fn emit_tabs(el: &Element) -> TokenStream {
                 Some(icon) => {
                     let resolved = crate::transpile::icon_codegen::icon_variant_ident(&icon);
                     quote! {
-                        .prefix(::gpui_component::Icon::new(::gpui_component::IconName::#resolved).ml_1())
+                        .prefix(::gpui_kit::component::Icon::new(::gpui_kit::component::IconName::#resolved).ml_1())
                     }
                 }
                 None => quote! {},
             };
             tabs.push(quote! {
-                ::gpui_component::tab::Tab::new().label(#label) #prefix
+                ::gpui_kit::component::tab::Tab::new().label(#label) #prefix
             });
         }
     }
@@ -43,7 +43,7 @@ pub(crate) fn emit_tabs(el: &Element) -> TokenStream {
         {
             let __active: usize = #active_expr;
             let __on_click = ::std::rc::Rc::new(#on_click_with_move);
-            let mut __bar = ::gpui_component::tab::TabBar::new(#id).selected_index(__active);
+            let mut __bar = ::gpui_kit::component::tab::TabBar::new(#id).selected_index(__active);
             __bar = __bar.on_click(move |__selected: &usize, _: &mut ::gpui::Window, _: &mut ::gpui::App| {
                 (__on_click)(*__selected);
             });

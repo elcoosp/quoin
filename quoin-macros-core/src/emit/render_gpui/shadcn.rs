@@ -192,7 +192,7 @@ pub(crate) fn emit_alert_description(el: &Element) -> TokenStream {
 /// `spinner` — a real `gpui_component::spinner::Spinner` (0.8.1 ships it),
 /// wrapped so `class:` styles still land on a plain div.
 pub(crate) fn emit_spinner(el: &Element) -> TokenStream {
-    let chain = quote! { ::gpui::div().child(::gpui_component::spinner::Spinner::new()) };
+    let chain = quote! { ::gpui::div().child(::gpui_kit::component::spinner::Spinner::new()) };
     finish_with_class_children_handlers(el, chain)
 }
 

@@ -622,7 +622,7 @@ mod tests {
         // waker registry: only one waiter node is registered per future.
         let token = CancellationToken::new();
         {
-            let mut fut = Box::pin(token.cancelled());
+            let mut fut = std::pin::pin!(token.cancelled());
             let waker = futures_task_noop_waker();
             let mut cx = std::task::Context::from_waker(&waker);
             for _ in 0..1_000 {
@@ -632,7 +632,7 @@ mod tests {
         // The future was dropped; a fresh registration prunes it. After the
         // prune there must be exactly zero waiters left.
         {
-            let mut fut = Box::pin(token.cancelled());
+            let mut fut = std::pin::pin!(token.cancelled());
             let waker = futures_task_noop_waker();
             let mut cx = std::task::Context::from_waker(&waker);
             assert!(fut.as_mut().poll(&mut cx).is_pending());

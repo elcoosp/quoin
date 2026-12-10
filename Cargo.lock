@@ -9378,7 +9378,6 @@ dependencies = [
  "futures",
  "futures-timer",
  "quoin-core",
- "send_wrapper",
  "tokio",
 ]
 

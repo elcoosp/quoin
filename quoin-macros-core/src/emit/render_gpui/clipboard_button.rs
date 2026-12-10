@@ -21,7 +21,7 @@ pub(crate) fn emit_clipboard_button(el: &Element) -> TokenStream {
     let id = find_arg_string(el, "id").unwrap_or_else(|| "clipboard".to_string());
 
     let mut chain = quote! {
-        ::gpui_component::clipboard::Clipboard::new(#id).value(#copy_text)
+        ::gpui_kit::component::clipboard::Clipboard::new(#id).value(#copy_text)
     };
 
     if let Some(tooltip) = find_arg_string(el, "tooltip") {

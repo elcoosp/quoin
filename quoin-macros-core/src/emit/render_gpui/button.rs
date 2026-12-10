@@ -17,7 +17,7 @@ use super::{emit_render, handler::wrap_handler, try_transpile_class};
 /// - `on_click: |…| …` handler (wrapped, signals shadow-cloned)
 /// - `class: "…"` tailwind classes applied on top of the widget defaults
 pub(crate) fn emit_button(el: &Element) -> TokenStream {
-    let mut chain = quote! { ::gpui_component::button::Button::new("button") };
+    let mut chain = quote! { ::gpui_kit::component::button::Button::new("button") };
 
     // Canonical `variant:` first, boolean sugar as the fallback. Unknown
     // `variant:` values are a hard error (silence is never an option);
@@ -71,7 +71,7 @@ pub(crate) fn emit_button(el: &Element) -> TokenStream {
 
     if let Some(icon) = find_arg_string(el, "icon") {
         let resolved = crate::transpile::icon_codegen::icon_variant_ident(&icon);
-        chain = quote! { #chain.icon(::gpui_component::Icon::new(::gpui_component::IconName::#resolved)) };
+        chain = quote! { #chain.icon(::gpui_kit::component::Icon::new(::gpui_kit::component::IconName::#resolved)) };
     }
 
     if let Some(label) = find_arg_string(el, "label") {
