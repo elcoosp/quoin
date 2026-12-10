@@ -7,6 +7,7 @@ publish = false
 
 [dependencies]
 gpui-kit = { version = "0.13", default-features = false, features = ["component"] }
+gpui-util = { version = "=0.3.16", package = "gpui-pre-util" }
 counter-lib = { path = "../counter" }
 quoin = { path = "../../quoin", features = ["gpui"] }
 send_wrapper = "0.6"

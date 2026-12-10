@@ -49,8 +49,8 @@ default = []
 # expressions are part of the GPUI experience, and strict-mode diagnostics
 # stay compile errors either way. The standalone `gpui-rsx-classes` flag
 # remains for `macros`-without-framework users.
-gpui   = ["quoin-gpui/gpui", "dep:quoin-ui-gpui", "dep:quoin-macros", "quoin-macros?/gpui", "rsx", "gpui-rsx-classes"]
-gpui-fast = ["quoin-gpui/gpui-fast", "dep:quoin-ui-gpui", "dep:quoin-macros", "quoin-macros?/gpui", "rsx", "gpui-rsx-classes"]
+gpui   = ["quoin-gpui/gpui", "dep:quoin-ui-gpui", "quoin-ui-gpui/gpui", "dep:quoin-macros", "quoin-macros?/gpui", "rsx", "gpui-rsx-classes"]
+gpui-fast = ["quoin-gpui/gpui-fast", "dep:quoin-ui-gpui", "quoin-ui-gpui/gpui-fast", "dep:quoin-macros", "quoin-macros?/gpui", "rsx", "gpui-rsx-classes"]
 dioxus = ["dep:quoin-dioxus", "dep:quoin-macros", "quoin-macros?/dioxus"]
 leptos = ["dep:quoin-leptos", "dep:quoin-macros", "quoin-macros?/leptos"]
 xilem  = ["dep:quoin-xilem", "dep:quoin-macros", "quoin-macros?/xilem"]
