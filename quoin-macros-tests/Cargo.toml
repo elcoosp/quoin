@@ -10,12 +10,9 @@ quoin = { path = "../quoin" }
 quoin-macros = { path = "../quoin-macros" }
 
 # GPUI is a feature, just like you want!
-# gpui is the official GPUI crate on crates.io (gpui-pre is deprecated).
-gpui = { version = "0.3.0", optional = true }
-gpui_fast = { package = "gpui-fast", version = "0.1", optional = true }
+gpui-kit = { version = "0.13", optional = true, default-features = false, features = ["component"] }
 quoin-gpui = { path = "../quoin-gpui", default-features = false, optional = true }
 quoin-ui-gpui = { path = "../quoin-ui-gpui", default-features = false, optional = true }
-gpui-component = { version = "0.12", optional = true }
 
 leptos = { version = "0.9.0-rc2", optional = true }
 quoin-leptos = { path = "../quoin-leptos", optional = true }
@@ -27,8 +24,8 @@ quoin-dioxus = { path = "../quoin-dioxus", optional = true }
 
 [features]
 default = []
-gpui = ["dep:gpui", "quoin-gpui/gpui", "quoin-ui-gpui/gpui", "gpui-component/gpui-pre", "quoin-macros/gpui", "quoin/gpui"]
-gpui-fast = ["dep:gpui_fast", "quoin-gpui/gpui-fast", "quoin-ui-gpui/gpui-fast", "gpui-component/gpui-fast", "quoin-macros/gpui-fast", "quoin/gpui-fast"]
+gpui = ["quoin-gpui/gpui", "quoin-ui-gpui/gpui", "quoin-macros/gpui", "quoin/gpui"]
+gpui-fast = ["quoin-gpui/gpui-fast", "quoin-ui-gpui/gpui-fast", "quoin-macros/gpui-fast", "quoin/gpui-fast"]
 # Engine flag: run with `cargo test -p quoin-macros-tests --features gpui,gpui-rsx-classes`
 # to compile the UI/expansion tests through the gpui-rsx-classes engine.
 gpui-rsx-classes = ["quoin-macros/gpui-rsx-classes", "quoin/gpui-rsx-classes"]

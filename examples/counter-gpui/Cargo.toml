@@ -6,8 +6,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-gpui = { version = "0.3.0" }
-gpui_platform = { version = "0.3.0", features = ["font-kit", "x11", "wayland", "runtime_shaders"] }
+gpui-kit = { version = "0.13", default-features = false, features = ["component"] }
 counter-lib = { path = "../counter" }
 quoin = { path = "../../quoin", features = ["gpui"] }
 send_wrapper = "0.6"

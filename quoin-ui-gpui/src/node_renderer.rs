@@ -7,14 +7,14 @@
 //! rebuilding the tree every frame never loses focus, text, scroll offset
 //! or table layout — matching the entity-based widgets it replaces 1:1.
 //!
-//! Theme tokens resolve through `gpui_component`'s live `ActiveTheme`, so
+//! Theme tokens resolve through `gpui_kit::component`'s live `ActiveTheme`, so
 //! the rendered colors are exactly the colors the host application themed.
 
-use gpui::{
+use gpui_kit::{
     Action, AnyElement, App, Context, Entity, FocusHandle, FontWeight, MouseButton, MouseDownEvent,
     MouseMoveEvent, SharedString, Size, StyledText, TextStyle, div, prelude::*, px, rgb,
 };
-use gpui_component::{
+use gpui_kit::component::{
     ActiveTheme, Icon, IconName, Sizable, Size as ComponentSize, VirtualList,
     VirtualListScrollHandle,
     button::{Button, ButtonVariants},
@@ -60,7 +60,7 @@ pub fn bind_node_keys(cx: &mut App, bindings: &[NodeKeyBinding]) {
         let keystroke: &'static str = Box::leak(binding.keystroke.clone().into_boxed_str());
         let action_name: &'static str = Box::leak(binding.action.clone().into_boxed_str());
         let context: &'static str = Box::leak(binding.context.clone().into_boxed_str());
-        cx.bind_keys([gpui::KeyBinding::new(
+        cx.bind_keys([gpui_kit::KeyBinding::new(
             keystroke,
             NodeAction {
                 name: SharedString::from(action_name),
@@ -77,7 +77,7 @@ pub fn bind_node_keys(cx: &mut App, bindings: &[NodeKeyBinding]) {
 /// Resolves a [`ThemeToken`] against gpui-component's live application
 /// theme, so colors match whatever theme the host app installed.
 #[must_use]
-pub fn resolve_token_live(token: ThemeToken, cx: &App) -> gpui::Hsla {
+pub fn resolve_token_live(token: ThemeToken, cx: &App) -> gpui_kit::Hsla {
     let theme = cx.theme();
     match token {
         ThemeToken::Primary => theme.primary,
@@ -99,7 +99,7 @@ pub fn resolve_token_live(token: ThemeToken, cx: &App) -> gpui::Hsla {
 
 /// Resolves a framework-agnostic [`TextColor`] against the live theme.
 #[must_use]
-pub fn resolve_node_color(color: TextColor, cx: &App) -> gpui::Hsla {
+pub fn resolve_node_color(color: TextColor, cx: &App) -> gpui_kit::Hsla {
     match color {
         TextColor::Token(token) => resolve_token_live(token, cx),
         TextColor::TokenWithOpacity(token, opacity) => {
@@ -172,7 +172,7 @@ pub(crate) struct InputEntry {
     /// `input(...)` node), invoked from the entity observer at edit time.
     on_change: OnChangeSlot,
     #[expect(dead_code)]
-    subscription: gpui::Subscription,
+    subscription: gpui_kit::Subscription,
 }
 
 pub(crate) type SharedInputMap = Rc<RefCell<HashMap<String, InputEntry>>>;
@@ -188,7 +188,7 @@ pub(crate) type SaveOffsetFn = Rc<dyn Fn(&str, f32)>;
 impl NodeEnv for GpuiNodeEnv<'_> {
     fn write_clipboard(&mut self, text: &str) {
         self.app
-            .write_to_clipboard(gpui::ClipboardItem::new_string(text.to_string()));
+            .write_to_clipboard(gpui_kit::ClipboardItem::new_string(text.to_string()));
     }
 
     fn open_url(&mut self, url: &str) {
@@ -257,8 +257,8 @@ impl TableDelegate for QuoinNodeTableDelegate {
         &mut self,
         col_ix: usize,
         sort: ColumnSort,
-        _: &mut gpui::Window,
-        _: &mut gpui::Context<TableState<Self>>,
+        _: &mut gpui_kit::Window,
+        _: &mut gpui_kit::Context<TableState<Self>>,
     ) {
         if let (Some(on_sort), Some(spec)) = (&self.on_sort, self.columns.get(col_ix)) {
             on_sort(&spec.key, sort == ColumnSort::Ascending);
@@ -269,9 +269,9 @@ impl TableDelegate for QuoinNodeTableDelegate {
         &mut self,
         row_ix: usize,
         col_ix: usize,
-        window: &mut gpui::Window,
-        cx: &mut gpui::Context<TableState<Self>>,
-    ) -> impl gpui::IntoElement {
+        window: &mut gpui_kit::Window,
+        cx: &mut gpui_kit::Context<TableState<Self>>,
+    ) -> impl gpui_kit::IntoElement {
         let node = (self.cell)(row_ix, col_ix);
         let view = node_host_view(cx);
         let mut state = RendererState {
@@ -340,7 +340,7 @@ impl NodeRenderer {
     }
 
     /// Focuses the native input registered under `id`, if present.
-    pub fn focus_input(&mut self, id: &str, window: &mut gpui::Window, cx: &mut App) {
+    pub fn focus_input(&mut self, id: &str, window: &mut gpui_kit::Window, cx: &mut App) {
         let entity = self.state.inputs.borrow().get(id).map(|e| e.entity.clone());
         if let Some(entity) = entity {
             entity.update(cx, |state, cx| state.focus(window, cx));
@@ -364,7 +364,7 @@ impl NodeRenderer {
         &mut self,
         node: &Node,
         focus: Option<&str>,
-        window: &mut gpui::Window,
+        window: &mut gpui_kit::Window,
         cx: &mut App,
     ) -> AnyElement {
         let view = node_host_view(cx);
@@ -398,7 +398,7 @@ impl quoin_ui::InputValues for GpuiInputValues<'_> {
 // -----------------------------------------------------------------------------
 
 thread_local! {
-    static SHARED_SCROLL_HANDLES: RefCell<HashMap<String, gpui::ScrollHandle>> =
+    static SHARED_SCROLL_HANDLES: RefCell<HashMap<String, gpui_kit::ScrollHandle>> =
         RefCell::new(HashMap::new());
 }
 
@@ -408,12 +408,12 @@ thread_local! {
 /// [`quoin_ui::Node::ScrollRestoration`] node resolves the same handle
 /// during rendering, so both observe one scroll offset.
 #[must_use]
-pub fn shared_scroll_handle(id: &str) -> gpui::ScrollHandle {
+pub fn shared_scroll_handle(id: &str) -> gpui_kit::ScrollHandle {
     SHARED_SCROLL_HANDLES.with(|handles| {
         handles
             .borrow_mut()
             .entry(id.to_string())
-            .or_insert_with(gpui::ScrollHandle::new)
+            .or_insert_with(gpui_kit::ScrollHandle::new)
             .clone()
     })
 }
@@ -457,7 +457,7 @@ pub fn custom_element(render: impl Fn() -> AnyElement + 'static) -> quoin_ui::No
 
 fn apply_style_cmd<D>(mut el: D, cmd: &StyleCmd, cx: &App) -> D
 where
-    D: gpui::Styled + gpui::InteractiveElement,
+    D: gpui_kit::Styled + gpui_kit::InteractiveElement,
 {
     match cmd {
         StyleCmd::Flex => el = el.flex(),
@@ -542,10 +542,10 @@ where
 }
 
 fn apply_hover_cmds(
-    mut style: gpui::StyleRefinement,
+    mut style: gpui_kit::StyleRefinement,
     cmds: &[StyleCmd],
     cx: &App,
-) -> gpui::StyleRefinement {
+) -> gpui_kit::StyleRefinement {
     for cmd in cmds {
         match cmd {
             StyleCmd::Background(color) => {
@@ -568,9 +568,9 @@ fn apply_hover_cmds(
 /// scrollable wrapper created by an `Overflow*Scroll` command (mirroring
 /// the mid-chain `overflow_*_scrollbar()` calls of framework code).
 enum DivAcc {
-    Plain(Option<gpui::Div>),
-    ScrollX(Option<Scrollable<gpui::Div>>),
-    ScrollY(Option<Scrollable<gpui::Div>>),
+    Plain(Option<gpui_kit::Div>),
+    ScrollX(Option<Scrollable<gpui_kit::Div>>),
+    ScrollY(Option<Scrollable<gpui_kit::Div>>),
 }
 
 impl DivAcc {
@@ -628,7 +628,7 @@ fn render_node_impl(
     node: &Node,
     view: &Entity<RendererHostView>,
     state: &mut RendererState,
-    window: &mut gpui::Window,
+    window: &mut gpui_kit::Window,
     cx: &mut App,
 ) -> AnyElement {
     match node {
@@ -681,7 +681,7 @@ fn render_div_impl(
     div_node: &quoin_ui::DivNode,
     view: &Entity<RendererHostView>,
     state: &mut RendererState,
-    window: &mut gpui::Window,
+    window: &mut gpui_kit::Window,
     cx: &mut App,
 ) -> AnyElement {
     let mut children = Vec::with_capacity(div_node.children.len());
@@ -800,7 +800,7 @@ fn render_div_impl(
 fn render_button_impl(
     node: &quoin_ui::ButtonNode,
     inputs: &SharedInputMap,
-    _window: &mut gpui::Window,
+    _window: &mut gpui_kit::Window,
     cx: &mut App,
 ) -> AnyElement {
     let mut chain = Button::new(node.id.clone());
@@ -838,7 +838,7 @@ fn render_button_impl(
     if let Some(provider) = node.dropdown_menu.clone() {
         let inputs_map = Rc::clone(inputs);
         return chain
-            .dropdown_menu(move |menu: PopupMenu, _window: &mut gpui::Window, _cx| {
+            .dropdown_menu(move |menu: PopupMenu, _window: &mut gpui_kit::Window, _cx| {
                 let mut menu = menu;
                 for item in provider() {
                     let handler = item.on_click;
@@ -861,7 +861,7 @@ fn render_button_impl(
 fn render_input_impl(
     node: &quoin_ui::InputNode,
     state: &mut RendererState,
-    window: &mut gpui::Window,
+    window: &mut gpui_kit::Window,
     cx: &mut App,
 ) -> AnyElement {
     if !state.inputs.borrow().contains_key(&node.id) {
@@ -963,7 +963,7 @@ fn render_tab_bar_impl(node: &quoin_ui::TabBarNode) -> AnyElement {
 fn render_table_impl(
     node: &quoin_ui::TableNode,
     state: &mut RendererState,
-    window: &mut gpui::Window,
+    window: &mut gpui_kit::Window,
     cx: &mut App,
 ) -> AnyElement {
     if !state.tables.contains_key(&node.id) {
@@ -1049,7 +1049,7 @@ pub fn build_styled_text(
     // Run colors resolve against the host application's live theme, exactly
     // like the classic gpui-native devtools read `cx.theme()` at render
     // time; raw hex values pass through untouched.
-    let gpui_runs: Vec<gpui::TextRun> = runs
+    let gpui_runs: Vec<gpui_kit::TextRun> = runs
         .iter()
         .map(|run| {
             let mut style = TextStyle::default();
@@ -1071,18 +1071,18 @@ pub fn build_styled_text(
 
 /// The GPUI element implementing the save/restore paint cycle.
 struct NodeScrollRestorationElement {
-    handle: gpui::ScrollHandle,
+    handle: gpui_kit::ScrollHandle,
     current_key: Rc<dyn Fn() -> Option<String>>,
     saved_offset: SavedOffsetFn,
     save_offset: SaveOffsetFn,
     skip_once: Rc<dyn Fn() -> bool>,
 }
 
-impl gpui::Element for NodeScrollRestorationElement {
+impl gpui_kit::Element for NodeScrollRestorationElement {
     type RequestLayoutState = ();
     type PrepaintState = ();
 
-    fn id(&self) -> Option<gpui::ElementId> {
+    fn id(&self) -> Option<gpui_kit::ElementId> {
         None
     }
 
@@ -1092,22 +1092,22 @@ impl gpui::Element for NodeScrollRestorationElement {
 
     fn request_layout(
         &mut self,
-        _id: Option<&gpui::GlobalElementId>,
-        _inspector_id: Option<&gpui::InspectorElementId>,
-        window: &mut gpui::Window,
+        _id: Option<&gpui_kit::GlobalElementId>,
+        _inspector_id: Option<&gpui_kit::InspectorElementId>,
+        window: &mut gpui_kit::Window,
         cx: &mut App,
-    ) -> (gpui::LayoutId, Self::RequestLayoutState) {
-        let layout_id = window.request_layout(gpui::Style::default(), [], cx);
+    ) -> (gpui_kit::LayoutId, Self::RequestLayoutState) {
+        let layout_id = window.request_layout(gpui_kit::Style::default(), [], cx);
         (layout_id, ())
     }
 
     fn prepaint(
         &mut self,
-        _id: Option<&gpui::GlobalElementId>,
-        _inspector_id: Option<&gpui::InspectorElementId>,
-        _bounds: gpui::Bounds<gpui::Pixels>,
+        _id: Option<&gpui_kit::GlobalElementId>,
+        _inspector_id: Option<&gpui_kit::InspectorElementId>,
+        _bounds: gpui_kit::Bounds<gpui_kit::Pixels>,
         _state: &mut Self::RequestLayoutState,
-        _window: &mut gpui::Window,
+        _window: &mut gpui_kit::Window,
         _cx: &mut App,
     ) {
         if let Some(key) = (self.current_key)() {
@@ -1120,12 +1120,12 @@ impl gpui::Element for NodeScrollRestorationElement {
 
     fn paint(
         &mut self,
-        _id: Option<&gpui::GlobalElementId>,
-        _inspector_id: Option<&gpui::InspectorElementId>,
-        _bounds: gpui::Bounds<gpui::Pixels>,
+        _id: Option<&gpui_kit::GlobalElementId>,
+        _inspector_id: Option<&gpui_kit::InspectorElementId>,
+        _bounds: gpui_kit::Bounds<gpui_kit::Pixels>,
         _state: &mut Self::RequestLayoutState,
         _prepaint: &mut Self::PrepaintState,
-        window: &mut gpui::Window,
+        window: &mut gpui_kit::Window,
         _cx: &mut App,
     ) {
         if (self.skip_once)() {
@@ -1136,7 +1136,7 @@ impl gpui::Element for NodeScrollRestorationElement {
         };
         if let Some(saved) = (self.saved_offset)(&key) {
             let scroll_handle = self.handle.clone();
-            let target = gpui::point(scroll_handle.offset().x, px(saved));
+            let target = gpui_kit::point(scroll_handle.offset().x, px(saved));
             window.on_next_frame(move |window, _| {
                 scroll_handle.set_offset(target);
                 window.refresh();
@@ -1153,12 +1153,12 @@ impl gpui::Element for NodeScrollRestorationElement {
 /// rendered through a [`NodeRenderer`]; its item closures never read it.
 struct RendererHostView;
 
-impl gpui::Render for RendererHostView {
+impl gpui_kit::Render for RendererHostView {
     fn render(
         &mut self,
-        _window: &mut gpui::Window,
+        _window: &mut gpui_kit::Window,
         _cx: &mut Context<Self>,
-    ) -> impl gpui::IntoElement {
+    ) -> impl gpui_kit::IntoElement {
         div()
     }
 }
@@ -1193,7 +1193,7 @@ impl From<Node> for NodeElement {
     }
 }
 
-impl gpui::IntoElement for NodeElement {
+impl gpui_kit::IntoElement for NodeElement {
     type Element = NodeElementRenderer;
 
     fn into_element(self) -> Self::Element {
@@ -1210,11 +1210,11 @@ pub struct NodeElementRenderer {
     element: Option<AnyElement>,
 }
 
-impl gpui::Element for NodeElementRenderer {
+impl gpui_kit::Element for NodeElementRenderer {
     type RequestLayoutState = ();
     type PrepaintState = ();
 
-    fn id(&self) -> Option<gpui::ElementId> {
+    fn id(&self) -> Option<gpui_kit::ElementId> {
         None
     }
 
@@ -1224,11 +1224,11 @@ impl gpui::Element for NodeElementRenderer {
 
     fn request_layout(
         &mut self,
-        _id: Option<&gpui::GlobalElementId>,
-        _inspector_id: Option<&gpui::InspectorElementId>,
-        window: &mut gpui::Window,
+        _id: Option<&gpui_kit::GlobalElementId>,
+        _inspector_id: Option<&gpui_kit::InspectorElementId>,
+        window: &mut gpui_kit::Window,
         cx: &mut App,
-    ) -> (gpui::LayoutId, Self::RequestLayoutState) {
+    ) -> (gpui_kit::LayoutId, Self::RequestLayoutState) {
         let view = node_host_view(cx);
         let mut state = RendererState::new();
         let mut element = render_node_impl(&self.node, &view, &mut state, window, cx);
@@ -1239,11 +1239,11 @@ impl gpui::Element for NodeElementRenderer {
 
     fn prepaint(
         &mut self,
-        _id: Option<&gpui::GlobalElementId>,
-        _inspector_id: Option<&gpui::InspectorElementId>,
-        _bounds: gpui::Bounds<gpui::Pixels>,
+        _id: Option<&gpui_kit::GlobalElementId>,
+        _inspector_id: Option<&gpui_kit::InspectorElementId>,
+        _bounds: gpui_kit::Bounds<gpui_kit::Pixels>,
         _state: &mut Self::RequestLayoutState,
-        window: &mut gpui::Window,
+        window: &mut gpui_kit::Window,
         cx: &mut App,
     ) {
         if let Some(element) = self.element.as_mut() {
@@ -1253,12 +1253,12 @@ impl gpui::Element for NodeElementRenderer {
 
     fn paint(
         &mut self,
-        _id: Option<&gpui::GlobalElementId>,
-        _inspector_id: Option<&gpui::InspectorElementId>,
-        _bounds: gpui::Bounds<gpui::Pixels>,
+        _id: Option<&gpui_kit::GlobalElementId>,
+        _inspector_id: Option<&gpui_kit::InspectorElementId>,
+        _bounds: gpui_kit::Bounds<gpui_kit::Pixels>,
         _state: &mut Self::RequestLayoutState,
         _prepaint: &mut Self::PrepaintState,
-        window: &mut gpui::Window,
+        window: &mut gpui_kit::Window,
         cx: &mut App,
     ) {
         if let Some(element) = self.element.as_mut() {

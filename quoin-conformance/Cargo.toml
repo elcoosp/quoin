@@ -16,14 +16,14 @@ futures = "0.3"
 # Optional dependencies for specific adapters
 # gpui is the official GPUI crate on crates.io; pinning it here keeps the
 # GPUI test builds reproducible and avoids a 500 MB git checkout.
-gpui = { version = "0.3.0", optional = true }
+gpui-kit = { version = "0.13", optional = true }
 
 [dev-dependencies]
 quoin-testkit = { path = "../quoin-testkit" }
 
 [features]
 leptos = []
-gpui   = ["dep:gpui"]
+gpui   = ["dep:gpui-kit"]
 dioxus = []
 xilem  = []
 floem  = []

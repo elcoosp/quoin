@@ -1,4 +1,4 @@
-use gpui::*;
+use gpui_kit::*;
 use quoin::prelude::*;
 
 struct CounterView {

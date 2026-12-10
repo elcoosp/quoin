@@ -73,12 +73,10 @@ compile_error!("Only one of `gpui` or `gpui-fast` may be enabled at a time.");
 #[cfg(not(any(feature = "gpui", feature = "gpui-fast")))]
 compile_error!("Either `gpui` or `gpui-fast` feature must be enabled.");
 
+#[cfg(feature = "gpui")]
+use gpui_kit::{AsyncWindowContext, BackgroundExecutor, Context, ForegroundExecutor, Task, WeakEntity};
 #[cfg(feature = "gpui-fast")]
-extern crate gpui_fast as gpui;
-#[cfg(feature = "gpui-fast")]
-extern crate gpui_platform_fast as gpui_platform;
-
-use gpui::{AsyncWindowContext, BackgroundExecutor, Context, ForegroundExecutor, Task, WeakEntity};
+use gpui_kit::{AsyncWindowContext, BackgroundExecutor, Context, ForegroundExecutor, Task, WeakEntity};
 use quoin_core::join::SharedJoinHandle;
 use quoin_core::{Executor, RawTask, ReactiveContext};
 use send_wrapper::SendWrapper;
@@ -382,7 +380,7 @@ pub type GpuiJoinHandle<T> = SharedJoinHandle<T, GpuiTask>;
 /// ```
 pub fn launch<F>(f: F)
 where
-    F: FnOnce(&mut gpui::App) + 'static,
+    F: FnOnce(&mut gpui_kit::App) + 'static,
 {
-    gpui_platform::application().run(f);
+    gpui_kit::platform::application().run(f);
 }

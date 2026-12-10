@@ -12,14 +12,9 @@ compile_error!("Only one of `gpui` or `gpui-fast` may be enabled at a time.");
 compile_error!("Either `gpui` or `gpui-fast` feature must be enabled.");
 
 #[cfg(feature = "gpui")]
-extern crate gpui_pre as gpui;
-#[cfg(feature = "gpui")]
-extern crate gpui_platform_pre as gpui_platform;
-
+use gpui_kit::{Entity, Hsla, IntoElement, ParentElement, Rgba, Styled, Subscription};
 #[cfg(feature = "gpui-fast")]
-extern crate gpui_fast as gpui;
-
-use gpui::{Entity, Hsla, IntoElement, ParentElement, Rgba, Styled, Subscription};
+use gpui_kit::{Entity, Hsla, IntoElement, ParentElement, Rgba, Styled, Subscription};
 use quoin_ui::{
     ButtonAdapter, ButtonVariant, ComponentSize, DropdownMenuAdapter, QuoinTheme, TabBarAdapter,
     TableAdapter, TextInputAdapter, ThemeToken, VirtualListAdapter, clipboard::Clipboard,
@@ -28,7 +23,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 // Re-export GPUI component types for use in generated code
-pub use gpui_component::input::{Input, InputState};
+pub use gpui_kit::component::input::{Input, InputState};
 
 pub mod node_renderer;
 pub use node_renderer::{
@@ -164,7 +159,7 @@ pub fn resolve_color(name: &str) -> Hsla {
         "border" => ThemeToken::Border,
         "input" => ThemeToken::Input,
         "ring" => ThemeToken::Ring,
-        _ => return gpui::black(),
+        _ => return gpui_kit::black(),
     };
     GpuiTheme::resolve(token)
 }
@@ -175,31 +170,31 @@ pub fn resolve_color(name: &str) -> Hsla {
 
 #[must_use]
 /// Renders a styled button div for the given label and variant.
-pub fn render_button(label: Option<String>, variant: &ButtonVariant) -> gpui::Div {
+pub fn render_button(label: Option<String>, variant: &ButtonVariant) -> gpui_kit::Div {
     let padding = match variant.size {
-        ComponentSize::Small => gpui::px(4.0),
-        ComponentSize::Medium => gpui::px(8.0),
-        ComponentSize::Large => gpui::px(12.0),
+        ComponentSize::Small => gpui_kit::px(4.0),
+        ComponentSize::Medium => gpui_kit::px(8.0),
+        ComponentSize::Large => gpui_kit::px(12.0),
     };
 
-    let mut el = gpui::div()
+    let mut el = gpui_kit::div()
         .cursor_pointer()
-        .rounded(gpui::px(6.0))
+        .rounded(gpui_kit::px(6.0))
         .px(padding)
         .py(padding)
         .flex()
         .items_center()
         .justify_center()
-        .text_color(gpui::white());
+        .text_color(gpui_kit::white());
 
     if variant.primary {
-        el = el.bg(gpui::rgb(0x25_63eb));
+        el = el.bg(gpui_kit::rgb(0x25_63eb));
     } else if variant.destructive {
-        el = el.bg(gpui::rgb(0xdc_2626));
+        el = el.bg(gpui_kit::rgb(0xdc_2626));
     } else if variant.ghost {
         // Ghost: no background
     } else {
-        el = el.bg(gpui::rgb(0x4e_4e4e));
+        el = el.bg(gpui_kit::rgb(0x4e_4e4e));
     }
 
     if let Some(label) = label {
@@ -215,18 +210,18 @@ pub fn render_button(label: Option<String>, variant: &ButtonVariant) -> gpui::Di
 
 #[must_use]
 /// Renders a static input representation showing `value` (or the placeholder).
-pub fn render_input(placeholder: Option<String>, value: String) -> gpui::Div {
+pub fn render_input(placeholder: Option<String>, value: String) -> gpui_kit::Div {
     let display = if value.is_empty() {
         placeholder.unwrap_or_default()
     } else {
         value
     };
-    gpui::div()
-        .rounded(gpui::px(6.0))
-        .px(gpui::px(12.0))
-        .py(gpui::px(8.0))
-        .bg(gpui::rgb(0xff_ffff))
-        .text_color(gpui::rgb(0x11_1827))
+    gpui_kit::div()
+        .rounded(gpui_kit::px(6.0))
+        .px(gpui_kit::px(12.0))
+        .py(gpui_kit::px(8.0))
+        .bg(gpui_kit::rgb(0xff_ffff))
+        .text_color(gpui_kit::rgb(0x11_1827))
         .child(display)
 }
 
@@ -236,14 +231,14 @@ pub fn render_input(placeholder: Option<String>, value: String) -> gpui::Div {
 
 #[must_use]
 /// Renders a dropdown trigger div with the given label.
-pub fn render_dropdown_trigger(label: String) -> gpui::Div {
-    gpui::div()
+pub fn render_dropdown_trigger(label: String) -> gpui_kit::Div {
+    gpui_kit::div()
         .cursor_pointer()
-        .rounded(gpui::px(6.0))
-        .px(gpui::px(12.0))
-        .py(gpui::px(8.0))
-        .bg(gpui::rgb(0x4e_4e4e))
-        .text_color(gpui::white())
+        .rounded(gpui_kit::px(6.0))
+        .px(gpui_kit::px(12.0))
+        .py(gpui_kit::px(8.0))
+        .bg(gpui_kit::rgb(0x4e_4e4e))
+        .text_color(gpui_kit::white())
         .child(label)
 }
 
@@ -253,25 +248,25 @@ pub fn render_dropdown_trigger(label: String) -> gpui::Div {
 
 #[must_use]
 /// Renders a horizontal tab bar, highlighting `active_index`.
-pub fn render_tab_bar(tabs: &[String], active_index: usize) -> gpui::Div {
-    let tab_elements: Vec<gpui::AnyElement> = tabs
+pub fn render_tab_bar(tabs: &[String], active_index: usize) -> gpui_kit::Div {
+    let tab_elements: Vec<gpui_kit::AnyElement> = tabs
         .iter()
         .enumerate()
         .map(|(i, label)| {
-            let mut el = gpui::div()
-                .px(gpui::px(16.0))
-                .py(gpui::px(8.0))
+            let mut el = gpui_kit::div()
+                .px(gpui_kit::px(16.0))
+                .py(gpui_kit::px(8.0))
                 .cursor_pointer()
                 .child(label.clone());
             if i == active_index {
-                el = el.text_color(gpui::white());
+                el = el.text_color(gpui_kit::white());
             } else {
-                el = el.text_color(gpui::rgb(0x9c_a3af));
+                el = el.text_color(gpui_kit::rgb(0x9c_a3af));
             }
             el.into_any_element()
         })
         .collect();
-    gpui::div().flex().children(tab_elements)
+    gpui_kit::div().flex().children(tab_elements)
 }
 
 // -----------------------------------------------------------------------------
@@ -280,20 +275,20 @@ pub fn render_tab_bar(tabs: &[String], active_index: usize) -> gpui::Div {
 
 #[must_use]
 /// Renders a table header row for the given column names.
-pub fn render_table_header(columns: &[String]) -> gpui::Div {
-    let header_cells: Vec<gpui::AnyElement> = columns
+pub fn render_table_header(columns: &[String]) -> gpui_kit::Div {
+    let header_cells: Vec<gpui_kit::AnyElement> = columns
         .iter()
         .map(|col| {
-            gpui::div()
-                .px(gpui::px(12.0))
-                .py(gpui::px(8.0))
-                .text_color(gpui::rgb(0x6b_7280))
-                .font_weight(gpui::FontWeight::MEDIUM)
+            gpui_kit::div()
+                .px(gpui_kit::px(12.0))
+                .py(gpui_kit::px(8.0))
+                .text_color(gpui_kit::rgb(0x6b_7280))
+                .font_weight(gpui_kit::FontWeight::MEDIUM)
                 .child(col.clone())
                 .into_any_element()
         })
         .collect();
-    gpui::div().flex().children(header_cells)
+    gpui_kit::div().flex().children(header_cells)
 }
 
 // -----------------------------------------------------------------------------
@@ -302,8 +297,8 @@ pub fn render_table_header(columns: &[String]) -> gpui::Div {
 
 #[must_use]
 /// Renders the scrollable container that hosts a virtual list.
-pub fn render_virtual_list_container() -> gpui::Div {
-    gpui::div().size_full()
+pub fn render_virtual_list_container() -> gpui_kit::Div {
+    gpui_kit::div().size_full()
 }
 
 // -----------------------------------------------------------------------------
@@ -322,7 +317,7 @@ impl VirtualListAdapter for GpuiVirtualListAdapter {}
 impl GpuiVirtualListAdapter {
     /// Render the scrollable container that hosts a virtual list.
     #[must_use]
-    pub fn render(&self) -> gpui::Div {
+    pub fn render(&self) -> gpui_kit::Div {
         render_virtual_list_container()
     }
 }
@@ -338,7 +333,7 @@ impl TableAdapter for GpuiTableAdapter {}
 impl GpuiTableAdapter {
     /// Render a table header row for the given column names.
     #[must_use]
-    pub fn render_header(&self, columns: &[String]) -> gpui::Div {
+    pub fn render_header(&self, columns: &[String]) -> gpui_kit::Div {
         render_table_header(columns)
     }
 }
@@ -353,7 +348,7 @@ impl GpuiTextInputAdapter {
     /// two-way bound input, use the `input()` element inside `quoin_render!`,
     /// which wires a real `gpui_component::Input` through `QuoinInputManager`.
     #[must_use]
-    pub fn render(&self, placeholder: Option<String>, value: String) -> gpui::Div {
+    pub fn render(&self, placeholder: Option<String>, value: String) -> gpui_kit::Div {
         render_input(placeholder, value)
     }
 }
@@ -366,7 +361,7 @@ impl ButtonAdapter for GpuiButtonAdapter {}
 impl GpuiButtonAdapter {
     /// Render a styled button with the given label and variant.
     #[must_use]
-    pub fn render(&self, label: Option<String>, variant: &ButtonVariant) -> gpui::Div {
+    pub fn render(&self, label: Option<String>, variant: &ButtonVariant) -> gpui_kit::Div {
         render_button(label, variant)
     }
 }
@@ -379,7 +374,7 @@ impl DropdownMenuAdapter for GpuiDropdownMenuAdapter {}
 impl GpuiDropdownMenuAdapter {
     /// Render a dropdown menu trigger with the given label.
     #[must_use]
-    pub fn render_trigger(&self, label: String) -> gpui::Div {
+    pub fn render_trigger(&self, label: String) -> gpui_kit::Div {
         render_dropdown_trigger(label)
     }
 }
@@ -392,7 +387,7 @@ impl TabBarAdapter for GpuiTabBarAdapter {}
 impl GpuiTabBarAdapter {
     /// Render a tab bar with the given labels and the active index.
     #[must_use]
-    pub fn render(&self, tabs: &[String], active_index: usize) -> gpui::Div {
+    pub fn render(&self, tabs: &[String], active_index: usize) -> gpui_kit::Div {
         render_tab_bar(tabs, active_index)
     }
 }
@@ -494,27 +489,27 @@ pub fn resolve_icon(name: &str) -> &'static str {
 
 /// Resolves a [`TextColor`] to a GPUI color.
 #[must_use]
-pub fn resolve_text_color(color: quoin_ui::TextColor) -> gpui::Hsla {
+pub fn resolve_text_color(color: quoin_ui::TextColor) -> gpui_kit::Hsla {
     use quoin_ui::TextColor;
     match color {
         TextColor::Token(token) => GpuiTheme::resolve(token),
         TextColor::TokenWithOpacity(token, opacity) => {
             GpuiTheme::resolve_with_opacity(token, opacity)
         }
-        TextColor::Hex(hex) => gpui::rgb(hex).into(),
+        TextColor::Hex(hex) => gpui_kit::rgb(hex).into(),
     }
 }
 
 /// Builds a GPUI `StyledText` from framework-agnostic runs.
 #[must_use]
 pub fn build_styled_text(
-    text: impl Into<gpui::SharedString>,
+    text: impl Into<gpui_kit::SharedString>,
     runs: &[quoin_ui::StyledRun],
-) -> gpui::StyledText {
-    use gpui::TextStyle;
+) -> gpui_kit::StyledText {
+    use gpui_kit::TextStyle;
     use quoin_ui::StyledRun;
     let text = text.into();
-    let gpui_runs: Vec<gpui::TextRun> = runs
+    let gpui_runs: Vec<gpui_kit::TextRun> = runs
         .iter()
         .map(|run: &StyledRun| {
             let mut style = TextStyle::default();
@@ -527,7 +522,7 @@ pub fn build_styled_text(
             style.to_run(run.len)
         })
         .collect();
-    gpui::StyledText::new(text).with_runs(gpui_runs)
+    gpui_kit::StyledText::new(text).with_runs(gpui_runs)
 }
 
 // -----------------------------------------------------------------------------
@@ -538,11 +533,11 @@ pub fn build_styled_text(
 /// plain data + closures, so a single delegate type serves every
 /// `data_table(...)` usage in generated code.
 /// Type-erased row renderer: renders one column cell from the erased row.
-pub type RowRenderer = std::sync::Arc<dyn Fn(&dyn std::any::Any) -> gpui::AnyElement + Send + Sync>;
+pub type RowRenderer = std::sync::Arc<dyn Fn(&dyn std::any::Any) -> gpui_kit::AnyElement + Send + Sync>;
 /// Sort click handler: receives the column key and ascending flag.
 pub type SortHandler = std::sync::Arc<dyn Fn(&str, bool) + Send + Sync>;
 
-/// A [`gpui_component::table::TableDelegate`] driven entirely by closures,
+/// A [`gpui_kit::component::table::TableDelegate`] driven entirely by closures,
 /// letting framework-agnostic node tables plug arbitrary cell renderers in.
 pub struct QuoinClosureTableDelegate {
     /// Column keys (in order).
@@ -550,7 +545,7 @@ pub struct QuoinClosureTableDelegate {
     /// Column header labels (in order).
     pub labels: Vec<&'static str>,
     /// Column fixed widths; `None` lets the table size the column.
-    pub widths: Vec<Option<gpui::Pixels>>,
+    pub widths: Vec<Option<gpui_kit::Pixels>>,
     /// Whether a column shows the sort toggle.
     pub sortables: Vec<bool>,
     /// Whether a column is user-resizable.
@@ -563,17 +558,17 @@ pub struct QuoinClosureTableDelegate {
     pub on_sort: Option<SortHandler>,
 }
 
-impl gpui_component::table::TableDelegate for QuoinClosureTableDelegate {
-    fn columns_count(&self, _: &gpui::App) -> usize {
+impl gpui_kit::component::table::TableDelegate for QuoinClosureTableDelegate {
+    fn columns_count(&self, _: &gpui_kit::App) -> usize {
         self.keys.len()
     }
 
-    fn rows_count(&self, _: &gpui::App) -> usize {
+    fn rows_count(&self, _: &gpui_kit::App) -> usize {
         self.entries.len()
     }
 
-    fn column(&self, col_ix: usize, _: &gpui::App) -> gpui_component::table::Column {
-        let mut col = gpui_component::table::Column::new(self.keys[col_ix], self.labels[col_ix]);
+    fn column(&self, col_ix: usize, _: &gpui_kit::App) -> gpui_kit::component::table::Column {
+        let mut col = gpui_kit::component::table::Column::new(self.keys[col_ix], self.labels[col_ix]);
         if let Some(width) = self.widths[col_ix] {
             col = col.width(width);
         }
@@ -587,12 +582,12 @@ impl gpui_component::table::TableDelegate for QuoinClosureTableDelegate {
     fn perform_sort(
         &mut self,
         col_ix: usize,
-        sort: gpui_component::table::ColumnSort,
-        _: &mut gpui::Window,
-        _: &mut gpui::Context<gpui_component::table::TableState<Self>>,
+        sort: gpui_kit::component::table::ColumnSort,
+        _: &mut gpui_kit::Window,
+        _: &mut gpui_kit::Context<gpui_kit::component::table::TableState<Self>>,
     ) {
         if let (Some(on_sort), Some(key)) = (&self.on_sort, self.keys.get(col_ix).copied()) {
-            on_sort(key, sort == gpui_component::table::ColumnSort::Ascending);
+            on_sort(key, sort == gpui_kit::component::table::ColumnSort::Ascending);
         }
     }
 
@@ -600,9 +595,9 @@ impl gpui_component::table::TableDelegate for QuoinClosureTableDelegate {
         &mut self,
         row_ix: usize,
         col_ix: usize,
-        _: &mut gpui::Window,
-        _: &mut gpui::Context<gpui_component::table::TableState<Self>>,
-    ) -> impl gpui::IntoElement {
+        _: &mut gpui_kit::Window,
+        _: &mut gpui_kit::Context<gpui_kit::component::table::TableState<Self>>,
+    ) -> impl gpui_kit::IntoElement {
         let entry = self.entries[row_ix].clone();
         (self.renderers[col_ix])(entry.as_ref())
     }
@@ -616,7 +611,7 @@ impl gpui_component::table::TableDelegate for QuoinClosureTableDelegate {
 #[derive(Default)]
 pub struct QuoinTableManager {
     tables:
-        HashMap<String, gpui::Entity<gpui_component::table::TableState<QuoinClosureTableDelegate>>>,
+        HashMap<String, gpui_kit::Entity<gpui_kit::component::table::TableState<QuoinClosureTableDelegate>>>,
 }
 
 impl QuoinTableManager {
@@ -636,7 +631,7 @@ impl QuoinTableManager {
     pub fn insert(
         &mut self,
         id: &str,
-        entity: gpui::Entity<gpui_component::table::TableState<QuoinClosureTableDelegate>>,
+        entity: gpui_kit::Entity<gpui_kit::component::table::TableState<QuoinClosureTableDelegate>>,
     ) {
         self.tables.insert(id.to_string(), entity);
     }
@@ -646,7 +641,7 @@ impl QuoinTableManager {
     pub fn get(
         &self,
         id: &str,
-    ) -> Option<gpui::Entity<gpui_component::table::TableState<QuoinClosureTableDelegate>>> {
+    ) -> Option<gpui_kit::Entity<gpui_kit::component::table::TableState<QuoinClosureTableDelegate>>> {
         self.tables.get(id).cloned()
     }
 }
@@ -659,7 +654,7 @@ impl QuoinTableManager {
 /// `tabs(...)` elements, keyed by the element's `id`.
 #[derive(Default)]
 pub struct QuoinScrollManager {
-    virtual_lists: HashMap<String, gpui_component::VirtualListScrollHandle>,
+    virtual_lists: HashMap<String, gpui_kit::component::VirtualListScrollHandle>,
 }
 
 impl QuoinScrollManager {
@@ -670,10 +665,10 @@ impl QuoinScrollManager {
     }
 
     /// The (lazily created) virtual-list scroll handle for `id`.
-    pub fn virtual_list(&mut self, id: &str) -> gpui_component::VirtualListScrollHandle {
+    pub fn virtual_list(&mut self, id: &str) -> gpui_kit::component::VirtualListScrollHandle {
         self.virtual_lists
             .entry(id.to_string())
-            .or_insert_with(gpui_component::VirtualListScrollHandle::new)
+            .or_insert_with(gpui_kit::component::VirtualListScrollHandle::new)
             .clone()
     }
 }
@@ -690,7 +685,7 @@ impl QuoinScrollManager {
 /// `Link::active_class("font-bold")`). Supported: flex layout, gaps,
 /// padding/margin, sizes, text size/colors/weights, backgrounds, borders,
 /// radius, cursor, opacity, overflow, absolute offsets.
-pub fn apply_style_string<D: gpui::Styled>(mut el: D, classes: &str) -> D {
+pub fn apply_style_string<D: gpui_kit::Styled>(mut el: D, classes: &str) -> D {
     for class in classes.split_whitespace() {
         el = apply_single_class(el, class);
     }
@@ -703,7 +698,7 @@ fn px_value(token: &str) -> Option<f32> {
 }
 
 #[expect(clippy::too_many_lines)]
-fn apply_single_class<D: gpui::Styled>(mut el: D, class: &str) -> D {
+fn apply_single_class<D: gpui_kit::Styled>(mut el: D, class: &str) -> D {
     // Arbitrary values first: `p-[13px]`, `text-[#cdd6f4]`, `w-[600px]`, …
     if let Some((name, inner)) = class.split_once('[')
         && let Some(inner) = inner.strip_suffix(']')
@@ -711,15 +706,15 @@ fn apply_single_class<D: gpui::Styled>(mut el: D, class: &str) -> D {
         if let Some(hex) = inner.strip_prefix('#') {
             if let Ok(rgb) = u32::from_str_radix(hex, 16) {
                 match name {
-                    "bg" => el = el.bg(gpui::rgb(rgb)),
-                    "text" => el = el.text_color(gpui::rgb(rgb)),
-                    "border" => el = el.border_color(gpui::rgb(rgb)),
+                    "bg" => el = el.bg(gpui_kit::rgb(rgb)),
+                    "text" => el = el.text_color(gpui_kit::rgb(rgb)),
+                    "border" => el = el.border_color(gpui_kit::rgb(rgb)),
                     _ => {}
                 }
                 return el;
             }
         } else if let Some(px) = px_value(inner) {
-            let px = gpui::px(px);
+            let px = gpui_kit::px(px);
             match name {
                 "p" => el = el.p(px),
                 "px" => el = el.px(px),
@@ -760,50 +755,50 @@ fn apply_single_class<D: gpui::Styled>(mut el: D, class: &str) -> D {
         "justify-start" => el = el.justify_start(),
         "justify-end" => el = el.justify_end(),
         "gap-0" => el = el.gap_0(),
-        "gap-1" => el = el.gap(gpui::px(4.0)),
-        "gap-2" => el = el.gap(gpui::px(8.0)),
-        "gap-3" => el = el.gap(gpui::px(12.0)),
-        "gap-4" => el = el.gap(gpui::px(16.0)),
-        "gap-6" => el = el.gap(gpui::px(24.0)),
-        "gap-8" => el = el.gap(gpui::px(32.0)),
+        "gap-1" => el = el.gap(gpui_kit::px(4.0)),
+        "gap-2" => el = el.gap(gpui_kit::px(8.0)),
+        "gap-3" => el = el.gap(gpui_kit::px(12.0)),
+        "gap-4" => el = el.gap(gpui_kit::px(16.0)),
+        "gap-6" => el = el.gap(gpui_kit::px(24.0)),
+        "gap-8" => el = el.gap(gpui_kit::px(32.0)),
         "p-0" => el = el.p_0(),
-        "p-1" => el = el.p(gpui::px(4.0)),
-        "p-2" => el = el.p(gpui::px(8.0)),
-        "p-3" => el = el.p(gpui::px(12.0)),
-        "p-4" => el = el.p(gpui::px(16.0)),
-        "p-8" => el = el.p(gpui::px(32.0)),
+        "p-1" => el = el.p(gpui_kit::px(4.0)),
+        "p-2" => el = el.p(gpui_kit::px(8.0)),
+        "p-3" => el = el.p(gpui_kit::px(12.0)),
+        "p-4" => el = el.p(gpui_kit::px(16.0)),
+        "p-8" => el = el.p(gpui_kit::px(32.0)),
         "px-0" => el = el.px_0(),
-        "px-1" => el = el.px(gpui::px(4.0)),
-        "px-2" => el = el.px(gpui::px(8.0)),
-        "px-3" => el = el.px(gpui::px(12.0)),
-        "px-4" => el = el.px(gpui::px(16.0)),
+        "px-1" => el = el.px(gpui_kit::px(4.0)),
+        "px-2" => el = el.px(gpui_kit::px(8.0)),
+        "px-3" => el = el.px(gpui_kit::px(12.0)),
+        "px-4" => el = el.px(gpui_kit::px(16.0)),
         "py-0" => el = el.py_0(),
-        "py-1" => el = el.py(gpui::px(4.0)),
-        "py-2" => el = el.py(gpui::px(8.0)),
-        "py-3" => el = el.py(gpui::px(12.0)),
-        "py-4" => el = el.py(gpui::px(16.0)),
-        "pl-1" => el = el.pl(gpui::px(4.0)),
-        "pl-2" => el = el.pl(gpui::px(8.0)),
-        "pl-3" => el = el.pl(gpui::px(12.0)),
-        "pr-1" => el = el.pr(gpui::px(4.0)),
-        "pr-2" => el = el.pr(gpui::px(8.0)),
-        "pr-3" => el = el.pr(gpui::px(12.0)),
-        "pt-1" => el = el.pt(gpui::px(4.0)),
-        "pt-2" => el = el.pt(gpui::px(8.0)),
-        "pt-3" => el = el.pt(gpui::px(12.0)),
-        "pb-1" => el = el.pb(gpui::px(4.0)),
-        "pb-2" => el = el.pb(gpui::px(8.0)),
-        "pb-3" => el = el.pb(gpui::px(12.0)),
-        "ml-1" => el = el.ml(gpui::px(4.0)),
-        "ml-2" => el = el.ml(gpui::px(8.0)),
+        "py-1" => el = el.py(gpui_kit::px(4.0)),
+        "py-2" => el = el.py(gpui_kit::px(8.0)),
+        "py-3" => el = el.py(gpui_kit::px(12.0)),
+        "py-4" => el = el.py(gpui_kit::px(16.0)),
+        "pl-1" => el = el.pl(gpui_kit::px(4.0)),
+        "pl-2" => el = el.pl(gpui_kit::px(8.0)),
+        "pl-3" => el = el.pl(gpui_kit::px(12.0)),
+        "pr-1" => el = el.pr(gpui_kit::px(4.0)),
+        "pr-2" => el = el.pr(gpui_kit::px(8.0)),
+        "pr-3" => el = el.pr(gpui_kit::px(12.0)),
+        "pt-1" => el = el.pt(gpui_kit::px(4.0)),
+        "pt-2" => el = el.pt(gpui_kit::px(8.0)),
+        "pt-3" => el = el.pt(gpui_kit::px(12.0)),
+        "pb-1" => el = el.pb(gpui_kit::px(4.0)),
+        "pb-2" => el = el.pb(gpui_kit::px(8.0)),
+        "pb-3" => el = el.pb(gpui_kit::px(12.0)),
+        "ml-1" => el = el.ml(gpui_kit::px(4.0)),
+        "ml-2" => el = el.ml(gpui_kit::px(8.0)),
         "ml-auto" => el = el.ml_auto(),
-        "mr-1" => el = el.mr(gpui::px(4.0)),
-        "mr-2" => el = el.mr(gpui::px(8.0)),
-        "mt-1" => el = el.mt(gpui::px(4.0)),
-        "mt-2" => el = el.mt(gpui::px(8.0)),
-        "mt-3" => el = el.mt(gpui::px(12.0)),
-        "mb-1" => el = el.mb(gpui::px(4.0)),
-        "mb-2" => el = el.mb(gpui::px(8.0)),
+        "mr-1" => el = el.mr(gpui_kit::px(4.0)),
+        "mr-2" => el = el.mr(gpui_kit::px(8.0)),
+        "mt-1" => el = el.mt(gpui_kit::px(4.0)),
+        "mt-2" => el = el.mt(gpui_kit::px(8.0)),
+        "mt-3" => el = el.mt(gpui_kit::px(12.0)),
+        "mb-1" => el = el.mb(gpui_kit::px(4.0)),
+        "mb-2" => el = el.mb(gpui_kit::px(8.0)),
         "size-full" => el = el.size_full(),
         "w-full" => el = el.w_full(),
         "h-full" => el = el.h_full(),
@@ -819,15 +814,15 @@ fn apply_single_class<D: gpui::Styled>(mut el: D, class: &str) -> D {
         "text-lg" => el = el.text_lg(),
         "text-xl" => el = el.text_xl(),
         "text-2xl" => el = el.text_2xl(),
-        "font-thin" => el = el.font_weight(gpui::FontWeight::THIN),
-        "font-light" => el = el.font_weight(gpui::FontWeight::LIGHT),
-        "font-normal" => el = el.font_weight(gpui::FontWeight::NORMAL),
-        "font-medium" => el = el.font_weight(gpui::FontWeight::MEDIUM),
-        "font-semibold" => el = el.font_weight(gpui::FontWeight::SEMIBOLD),
-        "font-bold" => el = el.font_weight(gpui::FontWeight::BOLD),
+        "font-thin" => el = el.font_weight(gpui_kit::FontWeight::THIN),
+        "font-light" => el = el.font_weight(gpui_kit::FontWeight::LIGHT),
+        "font-normal" => el = el.font_weight(gpui_kit::FontWeight::NORMAL),
+        "font-medium" => el = el.font_weight(gpui_kit::FontWeight::MEDIUM),
+        "font-semibold" => el = el.font_weight(gpui_kit::FontWeight::SEMIBOLD),
+        "font-bold" => el = el.font_weight(gpui_kit::FontWeight::BOLD),
         "font-mono" => el = el.font_family("monospace"),
-        "text-white" => el = el.text_color(gpui::white()),
-        "text-black" => el = el.text_color(gpui::black()),
+        "text-white" => el = el.text_color(gpui_kit::white()),
+        "text-black" => el = el.text_color(gpui_kit::black()),
         "text-primary" => {
             el = el.text_color(resolve_text_color(quoin_ui::TextColor::Token(
                 quoin_ui::ThemeToken::Primary,
@@ -863,9 +858,9 @@ fn apply_single_class<D: gpui::Styled>(mut el: D, class: &str) -> D {
                 quoin_ui::ThemeToken::Accent,
             )));
         }
-        "bg-white" => el = el.bg(gpui::white()),
-        "bg-black" => el = el.bg(gpui::black()),
-        "bg-transparent" => el = el.bg(gpui::transparent_black()),
+        "bg-white" => el = el.bg(gpui_kit::white()),
+        "bg-black" => el = el.bg(gpui_kit::black()),
+        "bg-transparent" => el = el.bg(gpui_kit::transparent_black()),
         "bg-primary" => {
             el = el.bg(resolve_text_color(quoin_ui::TextColor::Token(
                 quoin_ui::ThemeToken::Primary,
@@ -887,17 +882,17 @@ fn apply_single_class<D: gpui::Styled>(mut el: D, class: &str) -> D {
         "border-t" => el = el.border_t_1(),
         "border-l" => el = el.border_l_1(),
         "border-r" => el = el.border_r_1(),
-        "rounded-none" => el = el.rounded(gpui::px(0.0)),
-        "rounded-sm" => el = el.rounded(gpui::px(2.0)),
-        "rounded" => el = el.rounded(gpui::px(4.0)),
-        "rounded-md" => el = el.rounded(gpui::px(6.0)),
-        "rounded-lg" => el = el.rounded(gpui::px(8.0)),
-        "rounded-xl" => el = el.rounded(gpui::px(12.0)),
-        "rounded-2xl" => el = el.rounded(gpui::px(16.0)),
-        "rounded-full" => el = el.rounded(gpui::px(9999.0)),
-        "rounded-tl" => el = el.rounded_tl(gpui::px(4.0)),
-        "rounded-tl-md" => el = el.rounded_tl(gpui::px(6.0)),
-        "rounded-tl-lg" => el = el.rounded_tl(gpui::px(8.0)),
+        "rounded-none" => el = el.rounded(gpui_kit::px(0.0)),
+        "rounded-sm" => el = el.rounded(gpui_kit::px(2.0)),
+        "rounded" => el = el.rounded(gpui_kit::px(4.0)),
+        "rounded-md" => el = el.rounded(gpui_kit::px(6.0)),
+        "rounded-lg" => el = el.rounded(gpui_kit::px(8.0)),
+        "rounded-xl" => el = el.rounded(gpui_kit::px(12.0)),
+        "rounded-2xl" => el = el.rounded(gpui_kit::px(16.0)),
+        "rounded-full" => el = el.rounded(gpui_kit::px(9999.0)),
+        "rounded-tl" => el = el.rounded_tl(gpui_kit::px(4.0)),
+        "rounded-tl-md" => el = el.rounded_tl(gpui_kit::px(6.0)),
+        "rounded-tl-lg" => el = el.rounded_tl(gpui_kit::px(8.0)),
         "cursor-pointer" => el = el.cursor_pointer(),
         "cursor-default" => el = el.cursor_default(),
         "cursor-text" => el = el.cursor_text(),
@@ -911,12 +906,12 @@ fn apply_single_class<D: gpui::Styled>(mut el: D, class: &str) -> D {
         "shadow-sm" => el = el.shadow_sm(),
         "shadow-md" => el = el.shadow_md(),
         "shadow-lg" => el = el.shadow_lg(),
-        "top-0" => el = el.top(gpui::px(0.0)),
-        "right-0" => el = el.right(gpui::px(0.0)),
-        "bottom-0" => el = el.bottom(gpui::px(0.0)),
-        "left-0" => el = el.left(gpui::px(0.0)),
-        "bottom-3" => el = el.bottom(gpui::px(12.0)),
-        "right-3" => el = el.right(gpui::px(12.0)),
+        "top-0" => el = el.top(gpui_kit::px(0.0)),
+        "right-0" => el = el.right(gpui_kit::px(0.0)),
+        "bottom-0" => el = el.bottom(gpui_kit::px(0.0)),
+        "left-0" => el = el.left(gpui_kit::px(0.0)),
+        "bottom-3" => el = el.bottom(gpui_kit::px(12.0)),
+        "right-3" => el = el.right(gpui_kit::px(12.0)),
         _ => {}
     }
     el
@@ -948,6 +943,6 @@ impl quoin_ui::Shell for GpuiShell {
 /// Binds a component's `keys { .. }` keybindings once per app. Generated
 /// `component!` code exposes a `__quoin_keys()`-style function returning the
 /// bindings; call this at bootstrap.
-pub fn bind_component_keys(cx: &mut gpui::App, bindings: Vec<gpui::KeyBinding>) {
+pub fn bind_component_keys(cx: &mut gpui_kit::App, bindings: Vec<gpui_kit::KeyBinding>) {
     cx.bind_keys(bindings);
 }
