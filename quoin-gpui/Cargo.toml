@@ -13,20 +13,20 @@ repository.workspace = true
 
 [dependencies]
 quoin-core = { path = "../quoin-core" }
-gpui_pre = { package = "gpui-pre", version = "=0.3.15", optional = true }
-gpui_platform_pre = { package = "gpui-pre-platform", version = "=0.3.15", features = ["font-kit", "x11", "wayland", "runtime_shaders"], optional = true }
+gpui = { version = "0.3.0", optional = true }
+gpui_platform = { version = "0.3.0", features = ["font-kit", "x11", "wayland", "runtime_shaders"], optional = true }
 gpui_fast = { package = "gpui-fast", version = "0.1", optional = true }
 gpui_platform_fast = { package = "gpui-fast-platform", version = "0.1", features = ["wayland", "x11"], optional = true }
 futures = "0.3"
 send_wrapper = "0.6"
 
 [dev-dependencies]
-gpui = { package = "gpui-pre", version = "=0.3.15", features = ["test-support"] }
+gpui = { version = "0.3.0", features = ["test-support"] }
 gpui_fast = { package = "gpui-fast", version = "0.1", features = ["test-support"] }
 quoin-conformance = { path = "../quoin-conformance", features = ["gpui"] }
 
 [features]
-gpui = ["dep:gpui_pre", "dep:gpui_platform_pre"]
+gpui = ["dep:gpui", "dep:gpui_platform"]
 gpui-fast = ["dep:gpui_fast", "dep:gpui_platform_fast"]
 
 [lints]

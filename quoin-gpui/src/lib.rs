@@ -73,11 +73,6 @@ compile_error!("Only one of `gpui` or `gpui-fast` may be enabled at a time.");
 #[cfg(not(any(feature = "gpui", feature = "gpui-fast")))]
 compile_error!("Either `gpui` or `gpui-fast` feature must be enabled.");
 
-#[cfg(feature = "gpui")]
-extern crate gpui_pre as gpui;
-#[cfg(feature = "gpui")]
-extern crate gpui_platform_pre as gpui_platform;
-
 #[cfg(feature = "gpui-fast")]
 extern crate gpui_fast as gpui;
 #[cfg(feature = "gpui-fast")]

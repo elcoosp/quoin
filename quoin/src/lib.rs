@@ -71,13 +71,9 @@ pub use quoin_core::keys;
 
 #[cfg(feature = "gpui")]
 pub use quoin_gpui::*;
-#[cfg(feature = "gpui")]
-pub use quoin_ui_gpui::*;
 
 #[cfg(feature = "gpui-fast")]
 pub use quoin_gpui::*;
-#[cfg(feature = "gpui-fast")]
-pub use quoin_ui_gpui::*;
 
 // ── Dioxus adapter ─────────────────────────────────────────────────────────
 
@@ -156,7 +152,7 @@ pub use quoin_macros::{component, effect, quoin_element, quoin_render, run_app};
 ///
 /// The fragment evaluates to an element that `.child()` accepts, because both
 /// macros emit plain `::gpui::`-path builder chains against the same pinned
-/// GPUI instance (`gpui-pre 0.3.10`).
+/// GPUI instance (`gpui 0.3.0`).
 ///
 /// Spacing: use [`rsx_tw`] for quoin's 4 px-per-unit scale (or enable
 /// gpui-rsx's `tailwind-scale` feature crate-wide); plain [`rsx`] keeps
