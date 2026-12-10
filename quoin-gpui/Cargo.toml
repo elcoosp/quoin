@@ -21,7 +21,7 @@ futures = "0.3"
 send_wrapper = "0.6"
 
 [dev-dependencies]
-gpui = { package = "gpui-pre", version = "=0.3.15", features = ["test-support"] }
+gpui = { package = "gpui-pre", version = "=0.3.16", features = ["test-support"] }
 gpui_fast = { package = "gpui-fast", version = "0.1", features = ["test-support"] }
 quoin-conformance = { path = "../quoin-conformance", features = ["gpui"] }
 
