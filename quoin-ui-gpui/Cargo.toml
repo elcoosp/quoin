@@ -16,7 +16,7 @@ log = "0.4"
 gpui_pre = { package = "gpui-pre", version = "=0.3.15", optional = true }
 gpui_platform_pre = { package = "gpui-pre-platform", version = "=0.3.15", features = ["font-kit", "x11", "wayland", "runtime_shaders"], optional = true }
 gpui_fast = { package = "gpui-fast", version = "0.1", optional = true }
-gpui-component = { version = "0.12", optional = true, default-features = false }
+gpui-component = { version = "0.13", optional = true, default-features = false }
 
 [features]
 gpui = ["dep:gpui_pre", "dep:gpui_platform_pre", "dep:gpui-component", "gpui-component/gpui-pre"]
