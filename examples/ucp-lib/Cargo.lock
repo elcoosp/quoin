@@ -8731,6 +8731,7 @@ dependencies = [
  "dioxus-core",
  "dioxus-signals",
  "gpui-kit",
+ "gpui-pre",
  "leptos",
  "leptos-shadcn-ui",
  "quoin",

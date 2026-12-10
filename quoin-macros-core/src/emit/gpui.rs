@@ -87,7 +87,7 @@ fn view_struct_tokens(ast: &ComponentAst) -> TokenStream {
     let key_field = if ast.keys.is_empty() {
         quote! {}
     } else {
-        quote! { _quoin_focus: gpui_kit::FocusHandle, }
+        quote! { _quoin_focus: gpui::FocusHandle, }
     };
     let key_field_init = if ast.keys.is_empty() {
         quote! {}
@@ -108,7 +108,7 @@ fn view_struct_tokens(ast: &ComponentAst) -> TokenStream {
             /// The focus handle tracking this component's `keys { .. }`
             /// section; used by the app glue to keep the component's key
             /// context in the dispatch path.
-            pub fn quoin_focus_handle(&self) -> gpui_kit::FocusHandle {
+            pub fn quoin_focus_handle(&self) -> gpui::FocusHandle {
                 self._quoin_focus.clone()
             }
         }
@@ -123,11 +123,11 @@ fn view_struct_tokens(ast: &ComponentAst) -> TokenStream {
             _quoin_inputs: quoin::QuoinInputManager,
             _quoin_tables: quoin::QuoinTableManager,
             _quoin_scroll_handles: quoin::QuoinScrollManager,
-            _subs: Vec<gpui_kit::Subscription>,
+            _subs: Vec<gpui::Subscription>,
         }
 
         impl #name {
-            pub fn new(cx: &mut gpui_kit::Context<Self>, ctx: quoin::GpuiContext, props: #props_name) -> Self {
+            pub fn new(cx: &mut gpui::Context<Self>, ctx: quoin::GpuiContext, props: #props_name) -> Self {
                 use quoin::ReactiveContext;
                 use quoin::Signal;
                 #(#state_inits)*
@@ -260,7 +260,7 @@ fn drop_impl_tokens(ast: &ComponentAst) -> TokenStream {
     }
 }
 
-/// Generates the `gpui_kit::Render` implementation, cloning the state/global
+/// Generates the `gpui::Render` implementation, cloning the state/global
 /// signal handles into scope before running the user render statements.
 /// Components with a `keys { .. }` section get their rendered root wrapped
 /// with `.track_focus(..)`, `.key_context(..)` and one `.on_action(..)`
@@ -299,7 +299,7 @@ fn render_impl_tokens(ast: &ComponentAst) -> TokenStream {
             let handler = &key.handler;
             quote! {
                 .on_action(cx.listener(
-                    move |this: &mut Self, _: &#action, window: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<Self>| {
+                    move |this: &mut Self, _: &#action, window: &mut gpui::Window, cx: &mut gpui::Context<Self>| {
                         let this = &mut *this;
                         let _ = window;
                         #handler
@@ -318,9 +318,9 @@ fn render_impl_tokens(ast: &ComponentAst) -> TokenStream {
     };
 
     quote! {
-        impl gpui_kit::Render for #name {
-            fn render(&mut self, window: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<Self>) -> impl gpui_kit::IntoElement {
-                use gpui_kit::*;
+        impl gpui::Render for #name {
+            fn render(&mut self, window: &mut gpui::Window, cx: &mut gpui::Context<Self>) -> impl gpui::IntoElement {
+                use gpui::*;
                 use quoin::Signal;
                 // gpui-component widget traits the emitters may reference
                 // (button variants/sizes). `as _` keeps unused imports quiet
@@ -351,16 +351,16 @@ fn key_action_tokens(ast: &ComponentAst) -> TokenStream {
     let bindings = ast.keys.iter().zip(&action_idents).map(|(key, action)| {
         let keystroke = &key.keystroke;
         quote! {
-            gpui_kit::KeyBinding::new(#keystroke, #action, Some(stringify!(#name)))
+            gpui::KeyBinding::new(#keystroke, #action, Some(stringify!(#name)))
         }
     });
     quote! {
-        gpui_kit::actions!(quoin_keys, [#(#action_idents),*]);
+        gpui::actions!(quoin_keys, [#(#action_idents),*]);
 
         /// Keybindings declared by this component's `keys { .. }` section.
         /// Bound once per app: `quoin::bind_component_keys(cx, __quoin_keys());
         #[doc(hidden)]
-        pub fn #key_name () -> Vec<gpui_kit::KeyBinding> {
+        pub fn #key_name () -> Vec<gpui::KeyBinding> {
             vec![#(#bindings),*]
         }
     }

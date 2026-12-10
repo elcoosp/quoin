@@ -9,17 +9,17 @@ pub fn emit_run_app(input: &RunAppInput) -> TokenStream {
     let window_opts = if let Some(expr) = &input.window_opts {
         quote! { #expr }
     } else {
-        quote! { gpui_kit::WindowOptions::default() }
+        quote! { gpui::WindowOptions::default() }
     };
 
     quote! {
-        use gpui_kit::AppContext;
+        use gpui::AppContext;
 
         fn main() {
-            quoin::launch(|app_cx: &mut gpui_kit::App| {
+            quoin::launch(|app_cx: &mut gpui::App| {
                 app_cx
                     .open_window(#window_opts, |window, window_cx| {
-                        window_cx.new(|cx: &mut gpui_kit::Context<#component>| {
+                        window_cx.new(|cx: &mut gpui::Context<#component>| {
                             let ctx: quoin::GpuiContext = cx.into();
                             ctx.set_view_update_notifier(
                                 cx.weak_entity(),

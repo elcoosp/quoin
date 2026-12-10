@@ -11,6 +11,7 @@ quoin-macros = { path = "../quoin-macros" }
 
 # GPUI is a feature, just like you want!
 gpui-kit = { version = "0.13", optional = true, default-features = false, features = ["component"] }
+gpui = { version = "=0.3.16", package = "gpui-pre", optional = true }
 quoin-gpui = { path = "../quoin-gpui", default-features = false, optional = true }
 quoin-ui-gpui = { path = "../quoin-ui-gpui", default-features = false, optional = true }
 
@@ -24,8 +25,8 @@ quoin-dioxus = { path = "../quoin-dioxus", optional = true }
 
 [features]
 default = []
-gpui = ["dep:gpui-kit", "quoin-gpui/gpui", "quoin-ui-gpui/gpui", "quoin-macros/gpui", "quoin/gpui"]
-gpui-fast = ["dep:gpui-kit", "quoin-gpui/gpui-fast", "quoin-ui-gpui/gpui-fast", "quoin-macros/gpui-fast", "quoin/gpui-fast"]
+gpui = ["dep:gpui-kit", "dep:gpui", "quoin-gpui/gpui", "quoin-ui-gpui/gpui", "quoin-macros/gpui", "quoin/gpui"]
+gpui-fast = ["dep:gpui-kit", "dep:gpui", "quoin-gpui/gpui-fast", "quoin-ui-gpui/gpui-fast", "quoin-macros/gpui-fast", "quoin/gpui-fast"]
 # Engine flag: run with `cargo test -p quoin-macros-tests --features gpui,gpui-rsx-classes`
 # to compile the UI/expansion tests through the gpui-rsx-classes engine.
 gpui-rsx-classes = ["quoin-macros/gpui-rsx-classes", "quoin/gpui-rsx-classes"]

@@ -65,7 +65,7 @@ pub(crate) fn emit_dropdown_menu(el: &Element) -> TokenStream {
             // the `PopupMenu` and returns it, so the binding must be `mut`.
             use ::gpui_kit::component::menu::DropdownMenu as _;
             #trigger
-                .dropdown_menu(move |mut __menu, _: &mut ::gpui_kit::Window, _: &mut ::gpui_kit::Context<::gpui_kit::component::menu::PopupMenu>| {
+                .dropdown_menu(move |mut __menu, _: &mut ::gpui::Window, _: &mut ::gpui::Context<::gpui_kit::component::menu::PopupMenu>| {
                     #(#items)*
                     __menu
                 })

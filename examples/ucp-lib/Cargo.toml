@@ -16,6 +16,7 @@ quoin-ui = { path = "../../quoin-ui" }
 
 # Framework-specific dependencies (optional)
 gpui-kit = { version = "0.13", optional = true, default-features = false, features = ["component"] }
+gpui = { version = "=0.3.16", package = "gpui-pre", optional = true }
 leptos = { version = "0.9.0-rc2", optional = true }
 dioxus = { version = "0.7", optional = true }
 dioxus-core = { version = "0.7", optional = true }
@@ -25,7 +26,7 @@ dioxus-signals = { version = "0.7", optional = true }
 leptos-shadcn-ui = { git = "https://github.com/harana-oss/leptos-shadcn-ui", rev = "b16956f25868b369100178e06f6c5b0afd7eb2be", optional = true, default-features = false, features = ["button", "input", "tabs", "badge", "table", "tooltip", "scroll-area", "dropdown-menu"] }
 
 [features]
-gpui   = ["dep:gpui-kit", "quoin/gpui", "quoin-macros/gpui"]
+gpui   = ["dep:gpui-kit", "dep:gpui", "quoin/gpui", "quoin-macros/gpui"]
 leptos = ["dep:leptos", "quoin/leptos", "quoin-macros/leptos"]
 leptos-shadcn = ["leptos", "dep:leptos-shadcn-ui", "quoin/leptos-shadcn", "quoin-macros/leptos-shadcn"]
 dioxus = ["dep:dioxus", "dep:dioxus-core", "dep:dioxus-signals", "quoin/dioxus", "quoin-macros/dioxus"]

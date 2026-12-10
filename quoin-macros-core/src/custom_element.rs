@@ -87,7 +87,7 @@ pub fn expand_custom_element(def: CustomElementDef) -> TokenStream {
                     pub fn render<F, E>(&self, _ctx: &F) -> E
                     where
                         F: Clone,
-                        E: From<::gpui_kit::Div>,
+                        E: From<::gpui::Div>,
                     {
                         let _ = _ctx;
                         #render_expr
@@ -101,10 +101,10 @@ pub fn expand_custom_element(def: CustomElementDef) -> TokenStream {
                     pub fn render<F, E>(&self, _ctx: &F) -> E
                     where
                         F: Clone,
-                        E: From<::gpui_kit::Div>,
+                        E: From<::gpui::Div>,
                     {
                         let _ = _ctx;
-                        ::gpui_kit::div()
+                        ::gpui::div()
                     }
                 }
             }

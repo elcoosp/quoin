@@ -15,10 +15,10 @@ fn next_scroll_site() -> usize {
 pub(crate) fn emit_generic_element(el: &Element) -> TokenStream {
     let name_str = el.name.to_string();
     let chain = match name_str.as_str() {
-        "h1" => quote! { ::gpui_kit::div().text_xl().font_weight(::gpui_kit::FontWeight::BOLD) },
-        "h2" => quote! { ::gpui_kit::div().text_lg().font_weight(::gpui_kit::FontWeight::BOLD) },
+        "h1" => quote! { ::gpui::div().text_xl().font_weight(::gpui::FontWeight::BOLD) },
+        "h2" => quote! { ::gpui::div().text_lg().font_weight(::gpui::FontWeight::BOLD) },
         // `div`, `p`, `text`, and unknown tags all map to a plain div.
-        _ => quote! { ::gpui_kit::div() },
+        _ => quote! { ::gpui::div() },
     };
 
     finish_with_class_children_handlers(el, chain)
@@ -26,7 +26,7 @@ pub(crate) fn emit_generic_element(el: &Element) -> TokenStream {
 
 /// Shared GPUI element finishing pass: user `class:` styles, children, and
 /// the mouse handlers. Both the generic lowering and the rich-elements
-/// shadcn shims (`render_gpui_kit::shadcn`) route through this so a `card` and
+/// shadcn shims (`render_gpui::shadcn`) route through this so a `card` and
 /// a plain `div` handle `class:`/children/`on_click:` identically.
 pub(crate) fn finish_with_class_children_handlers(
     el: &Element,
@@ -46,7 +46,7 @@ pub(crate) fn finish_with_class_children_handlers(
             let id = format!("quoin-scroll-{site}");
             chain = quote! {
                 {
-                    use ::gpui_kit::InteractiveElement as _;
+                    use ::gpui::InteractiveElement as _;
                     #chain.id(#id)
                 }
             };
@@ -65,12 +65,12 @@ pub(crate) fn finish_with_class_children_handlers(
 
     if let Some(handler_expr) = find_arg_expr(el, "on_click") {
         let wrap = wrap_handler(handler_expr);
-        chain = quote! { #chain.on_mouse_down(::gpui_kit::MouseButton::Left, #wrap) };
+        chain = quote! { #chain.on_mouse_down(::gpui::MouseButton::Left, #wrap) };
     }
 
     if let Some(handler_expr) = find_arg_expr(el, "on_mouse_down") {
         let wrap = wrap_handler(handler_expr);
-        chain = quote! { #chain.on_mouse_down(::gpui_kit::MouseButton::Left, #wrap) };
+        chain = quote! { #chain.on_mouse_down(::gpui::MouseButton::Left, #wrap) };
     }
 
     chain
@@ -100,7 +100,7 @@ pub(crate) fn emit_icon(el: &Element) -> TokenStream {
 pub(crate) fn emit_styled_text(el: &Element) -> TokenStream {
     let text_expr = find_arg_expr(el, "text").expect("styled_text requires 'text:' argument");
     let Some(runs_expr) = find_arg_expr(el, "runs") else {
-        return quote! { ::gpui_kit::div().child("styled_text: missing runs") };
+        return quote! { ::gpui::div().child("styled_text: missing runs") };
     };
     quote! {
         {

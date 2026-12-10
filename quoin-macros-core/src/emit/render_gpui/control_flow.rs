@@ -39,7 +39,7 @@ fn emit_for_inner(for_node: &ForNode) -> TokenStream {
     let body = emit_nodes(&for_node.body);
     quote! {
         {
-            ::gpui_kit::div().children(
+            ::gpui::div().children(
                 #iterable.into_iter().map(|#pat| { #body }).collect::<Vec<_>>()
             )
         }

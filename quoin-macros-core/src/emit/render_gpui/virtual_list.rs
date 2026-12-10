@@ -31,7 +31,7 @@ pub(crate) fn emit_virtual_list(el: &Element) -> TokenStream {
         {
             let __count: usize = #count_expr;
             let __sizes = ::std::rc::Rc::new(vec![
-                ::gpui_kit::Size::new(::gpui_kit::px(#width_lit), ::gpui_kit::px(#height_lit));
+                ::gpui::Size::new(::gpui::px(#width_lit), ::gpui::px(#height_lit));
                 __count
             ]);
             let __render = ::std::rc::Rc::new(#render_with_move);

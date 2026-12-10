@@ -81,7 +81,7 @@ pub(crate) fn emit_shim_element(el: &Element) -> TokenStream {
         "avatar" => emit_avatar(el),
         "avatar_fallback" => emit_avatar_fallback(el),
         // `is_shim_element` guards the dispatcher; this arm is unreachable.
-        _ => quote! { ::gpui_kit::div() },
+        _ => quote! { ::gpui::div() },
     }
 }
 
@@ -90,7 +90,7 @@ pub(crate) fn emit_shim_element(el: &Element) -> TokenStream {
 /// `card` — shadcn surface panel: `rounded-lg border bg-card p-6`.
 pub(crate) fn emit_card(el: &Element) -> TokenStream {
     let chain = shim_chrome(
-        quote! { ::gpui_kit::div() },
+        quote! { ::gpui::div() },
         "flex flex-col rounded-lg border bg-card p-6 gap-2 shadow-xs text-foreground",
     );
     finish_with_class_children_handlers(el, chain)
@@ -98,14 +98,14 @@ pub(crate) fn emit_card(el: &Element) -> TokenStream {
 
 /// `card_header` — title block above the card body.
 pub(crate) fn emit_card_header(el: &Element) -> TokenStream {
-    let chain = shim_chrome(quote! { ::gpui_kit::div() }, "flex flex-col gap-2");
+    let chain = shim_chrome(quote! { ::gpui::div() }, "flex flex-col gap-2");
     finish_with_class_children_handlers(el, chain)
 }
 
 /// `card_title` — prominent card heading.
 pub(crate) fn emit_card_title(el: &Element) -> TokenStream {
     let chain = shim_chrome(
-        quote! { ::gpui_kit::div() },
+        quote! { ::gpui::div() },
         "text-lg font-semibold text-foreground",
     );
     finish_with_class_children_handlers(el, chain)
@@ -113,29 +113,26 @@ pub(crate) fn emit_card_title(el: &Element) -> TokenStream {
 
 /// `card_description` — muted supporting text under the title.
 pub(crate) fn emit_card_description(el: &Element) -> TokenStream {
-    let chain = shim_chrome(
-        quote! { ::gpui_kit::div() },
-        "text-sm text-muted-foreground",
-    );
+    let chain = shim_chrome(quote! { ::gpui::div() }, "text-sm text-muted-foreground");
     finish_with_class_children_handlers(el, chain)
 }
 
 /// `card_content` — the card body region.
 pub(crate) fn emit_card_content(el: &Element) -> TokenStream {
-    let chain = shim_chrome(quote! { ::gpui_kit::div() }, "flex flex-col gap-4");
+    let chain = shim_chrome(quote! { ::gpui::div() }, "flex flex-col gap-4");
     finish_with_class_children_handlers(el, chain)
 }
 
 /// `card_footer` — action row at the card bottom.
 pub(crate) fn emit_card_footer(el: &Element) -> TokenStream {
-    let chain = shim_chrome(quote! { ::gpui_kit::div() }, "flex items-center gap-2");
+    let chain = shim_chrome(quote! { ::gpui::div() }, "flex items-center gap-2");
     finish_with_class_children_handlers(el, chain)
 }
 
 /// `card_action` — right-aligned action cluster in the header row.
 pub(crate) fn emit_card_action(el: &Element) -> TokenStream {
     let chain = shim_chrome(
-        quote! { ::gpui_kit::div() },
+        quote! { ::gpui::div() },
         "flex items-center justify-end gap-2",
     );
     finish_with_class_children_handlers(el, chain)
@@ -160,18 +157,18 @@ pub(crate) fn emit_alert(el: &Element) -> TokenStream {
         }
         _ => "flex flex-col gap-1 rounded-lg border bg-card p-4 text-foreground",
     };
-    let mut chain = shim_chrome(quote! { ::gpui_kit::div() }, chrome);
+    let mut chain = shim_chrome(quote! { ::gpui::div() }, chrome);
 
     // The shared Floem contract carries the copy as `title:`/`description:`
     // args; render them as the alert's own title/description rows.
     if let Some(title) = find_arg_string(el, "title") {
         chain = quote! {
-            #chain.child(::gpui_kit::div().text_sm().font_weight(::gpui_kit::FontWeight::MEDIUM).child(#title))
+            #chain.child(::gpui::div().text_sm().font_weight(::gpui::FontWeight::MEDIUM).child(#title))
         };
     }
     if let Some(description) = find_arg_string(el, "description") {
         chain = quote! {
-            #chain.child(::gpui_kit::div().text_sm().opacity(0.9).child(#description))
+            #chain.child(::gpui::div().text_sm().opacity(0.9).child(#description))
         };
     }
 
@@ -180,16 +177,13 @@ pub(crate) fn emit_alert(el: &Element) -> TokenStream {
 
 /// `alert_title` — the alert's medium-weight heading row.
 pub(crate) fn emit_alert_title(el: &Element) -> TokenStream {
-    let chain = shim_chrome(quote! { ::gpui_kit::div() }, "text-sm font-medium");
+    let chain = shim_chrome(quote! { ::gpui::div() }, "text-sm font-medium");
     finish_with_class_children_handlers(el, chain)
 }
 
 /// `alert_description` — the alert's muted body text.
 pub(crate) fn emit_alert_description(el: &Element) -> TokenStream {
-    let chain = shim_chrome(
-        quote! { ::gpui_kit::div() },
-        "text-sm text-muted-foreground",
-    );
+    let chain = shim_chrome(quote! { ::gpui::div() }, "text-sm text-muted-foreground");
     finish_with_class_children_handlers(el, chain)
 }
 
@@ -198,7 +192,7 @@ pub(crate) fn emit_alert_description(el: &Element) -> TokenStream {
 /// `spinner` — a real `gpui_component::spinner::Spinner` (0.8.1 ships it),
 /// wrapped so `class:` styles still land on a plain div.
 pub(crate) fn emit_spinner(el: &Element) -> TokenStream {
-    let chain = quote! { ::gpui_kit::div().child(::gpui_kit::component::spinner::Spinner::new()) };
+    let chain = quote! { ::gpui::div().child(::gpui_kit::component::spinner::Spinner::new()) };
     finish_with_class_children_handlers(el, chain)
 }
 
@@ -226,7 +220,7 @@ pub(crate) fn emit_kbd(el: &Element) -> TokenStream {
         };
     };
     let chain = shim_chrome(
-        quote! { ::gpui_kit::div() },
+        quote! { ::gpui::div() },
         "flex items-center justify-center rounded border bg-muted px-1p5 py-1 font-mono text-xs font-medium text-foreground",
     );
     let chain = quote! { #chain.child(#text) };
@@ -240,10 +234,10 @@ pub(crate) fn emit_avatar(el: &Element) -> TokenStream {
     let size = find_arg_f32(el, "size").unwrap_or(32.0);
     let size_lit = proc_macro2::Literal::f32_suffixed(size);
     let mut chain = shim_chrome(
-        quote! { ::gpui_kit::div() },
+        quote! { ::gpui::div() },
         "flex items-center justify-center overflow-hidden rounded-full bg-muted text-xs font-medium text-foreground shrink-0",
     );
-    chain = quote! { #chain.w(::gpui_kit::px(#size_lit)).h(::gpui_kit::px(#size_lit)) };
+    chain = quote! { #chain.w(::gpui::px(#size_lit)).h(::gpui::px(#size_lit)) };
 
     // Initials: the `fallback:` argument, else the first text child.
     let initials = if let Some(fallback) = find_arg_string(el, "fallback") {
@@ -270,7 +264,7 @@ pub(crate) fn emit_avatar(el: &Element) -> TokenStream {
 /// `avatar_fallback` — the muted initials text (usually nested in `avatar`).
 pub(crate) fn emit_avatar_fallback(el: &Element) -> TokenStream {
     let chain = shim_chrome(
-        quote! { ::gpui_kit::div() },
+        quote! { ::gpui::div() },
         "text-xs font-medium text-muted-foreground",
     );
     finish_with_class_children_handlers(el, chain)
