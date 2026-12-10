@@ -10,10 +10,6 @@
 //! Theme tokens resolve through `gpui_kit::component`'s live `ActiveTheme`, so
 //! the rendered colors are exactly the colors the host application themed.
 
-use gpui_kit::{
-    Action, AnyElement, App, Context, Entity, FocusHandle, FontWeight, MouseButton, MouseDownEvent,
-    MouseMoveEvent, SharedString, Size, StyledText, TextStyle, div, prelude::*, px, rgb,
-};
 use gpui_kit::component::{
     ActiveTheme, Icon, IconName, Sizable, Size as ComponentSize, VirtualList,
     VirtualListScrollHandle,
@@ -25,6 +21,10 @@ use gpui_kit::component::{
     tab::{Tab, TabBar},
     table::{Column, ColumnSort, DataTable, TableDelegate, TableState},
     v_virtual_list,
+};
+use gpui_kit::{
+    Action, AnyElement, App, Context, Entity, FocusHandle, FontWeight, MouseButton, MouseDownEvent,
+    MouseMoveEvent, SharedString, Size, StyledText, TextStyle, div, prelude::*, px, rgb,
 };
 use log::warn;
 use quoin_ui::node::{
@@ -838,21 +838,23 @@ fn render_button_impl(
     if let Some(provider) = node.dropdown_menu.clone() {
         let inputs_map = Rc::clone(inputs);
         return chain
-            .dropdown_menu(move |menu: PopupMenu, _window: &mut gpui_kit::Window, _cx| {
-                let mut menu = menu;
-                for item in provider() {
-                    let handler = item.on_click;
-                    let inputs_map = Rc::clone(&inputs_map);
-                    menu = menu.item(
-                        PopupMenuItem::new(item.label.clone())
-                            .checked(item.checked)
-                            .on_click(move |_, _window, cx: &mut App| {
-                                run_handler(&handler, cx, &inputs_map);
-                            }),
-                    );
-                }
-                menu
-            })
+            .dropdown_menu(
+                move |menu: PopupMenu, _window: &mut gpui_kit::Window, _cx| {
+                    let mut menu = menu;
+                    for item in provider() {
+                        let handler = item.on_click;
+                        let inputs_map = Rc::clone(&inputs_map);
+                        menu = menu.item(
+                            PopupMenuItem::new(item.label.clone())
+                                .checked(item.checked)
+                                .on_click(move |_, _window, cx: &mut App| {
+                                    run_handler(&handler, cx, &inputs_map);
+                                }),
+                        );
+                    }
+                    menu
+                },
+            )
             .into_any_element();
     }
     chain.into_any_element()

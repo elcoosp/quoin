@@ -533,7 +533,8 @@ pub fn build_styled_text(
 /// plain data + closures, so a single delegate type serves every
 /// `data_table(...)` usage in generated code.
 /// Type-erased row renderer: renders one column cell from the erased row.
-pub type RowRenderer = std::sync::Arc<dyn Fn(&dyn std::any::Any) -> gpui_kit::AnyElement + Send + Sync>;
+pub type RowRenderer =
+    std::sync::Arc<dyn Fn(&dyn std::any::Any) -> gpui_kit::AnyElement + Send + Sync>;
 /// Sort click handler: receives the column key and ascending flag.
 pub type SortHandler = std::sync::Arc<dyn Fn(&str, bool) + Send + Sync>;
 
@@ -568,7 +569,8 @@ impl gpui_kit::component::table::TableDelegate for QuoinClosureTableDelegate {
     }
 
     fn column(&self, col_ix: usize, _: &gpui_kit::App) -> gpui_kit::component::table::Column {
-        let mut col = gpui_kit::component::table::Column::new(self.keys[col_ix], self.labels[col_ix]);
+        let mut col =
+            gpui_kit::component::table::Column::new(self.keys[col_ix], self.labels[col_ix]);
         if let Some(width) = self.widths[col_ix] {
             col = col.width(width);
         }
@@ -587,7 +589,10 @@ impl gpui_kit::component::table::TableDelegate for QuoinClosureTableDelegate {
         _: &mut gpui_kit::Context<gpui_kit::component::table::TableState<Self>>,
     ) {
         if let (Some(on_sort), Some(key)) = (&self.on_sort, self.keys.get(col_ix).copied()) {
-            on_sort(key, sort == gpui_kit::component::table::ColumnSort::Ascending);
+            on_sort(
+                key,
+                sort == gpui_kit::component::table::ColumnSort::Ascending,
+            );
         }
     }
 
@@ -610,8 +615,10 @@ impl gpui_kit::component::table::TableDelegate for QuoinClosureTableDelegate {
 /// `data_table(...)` inside `quoin_render!`.
 #[derive(Default)]
 pub struct QuoinTableManager {
-    tables:
-        HashMap<String, gpui_kit::Entity<gpui_kit::component::table::TableState<QuoinClosureTableDelegate>>>,
+    tables: HashMap<
+        String,
+        gpui_kit::Entity<gpui_kit::component::table::TableState<QuoinClosureTableDelegate>>,
+    >,
 }
 
 impl QuoinTableManager {
@@ -641,7 +648,8 @@ impl QuoinTableManager {
     pub fn get(
         &self,
         id: &str,
-    ) -> Option<gpui_kit::Entity<gpui_kit::component::table::TableState<QuoinClosureTableDelegate>>> {
+    ) -> Option<gpui_kit::Entity<gpui_kit::component::table::TableState<QuoinClosureTableDelegate>>>
+    {
         self.tables.get(id).cloned()
     }
 }

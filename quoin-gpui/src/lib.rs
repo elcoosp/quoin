@@ -74,9 +74,13 @@ compile_error!("Only one of `gpui` or `gpui-fast` may be enabled at a time.");
 compile_error!("Either `gpui` or `gpui-fast` feature must be enabled.");
 
 #[cfg(feature = "gpui")]
-use gpui_kit::{AsyncWindowContext, BackgroundExecutor, Context, ForegroundExecutor, Task, WeakEntity};
+use gpui_kit::{
+    AsyncWindowContext, BackgroundExecutor, Context, ForegroundExecutor, Task, WeakEntity,
+};
 #[cfg(feature = "gpui-fast")]
-use gpui_kit::{AsyncWindowContext, BackgroundExecutor, Context, ForegroundExecutor, Task, WeakEntity};
+use gpui_kit::{
+    AsyncWindowContext, BackgroundExecutor, Context, ForegroundExecutor, Task, WeakEntity,
+};
 use quoin_core::join::SharedJoinHandle;
 use quoin_core::{Executor, RawTask, ReactiveContext};
 use send_wrapper::SendWrapper;
