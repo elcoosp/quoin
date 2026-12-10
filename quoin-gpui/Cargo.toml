@@ -19,6 +19,8 @@ send_wrapper = "0.6"
 
 [dev-dependencies]
 quoin-conformance = { path = "../quoin-conformance", features = ["gpui"] }
+gpui = { version = "=0.3.16", package = "gpui-pre", features = ["test-support"] }
+gpui-platform = { version = "=0.3.16", package = "gpui-pre-platform", features = ["test-support"] }
 
 [features]
 gpui = ["dep:gpui-kit", "gpui-kit/gpui-pre"]

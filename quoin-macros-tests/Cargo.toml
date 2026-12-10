@@ -24,8 +24,8 @@ quoin-dioxus = { path = "../quoin-dioxus", optional = true }
 
 [features]
 default = []
-gpui = ["quoin-gpui/gpui", "quoin-ui-gpui/gpui", "quoin-macros/gpui", "quoin/gpui"]
-gpui-fast = ["quoin-gpui/gpui-fast", "quoin-ui-gpui/gpui-fast", "quoin-macros/gpui-fast", "quoin/gpui-fast"]
+gpui = ["dep:gpui-kit", "quoin-gpui/gpui", "quoin-ui-gpui/gpui", "quoin-macros/gpui", "quoin/gpui"]
+gpui-fast = ["dep:gpui-kit", "quoin-gpui/gpui-fast", "quoin-ui-gpui/gpui-fast", "quoin-macros/gpui-fast", "quoin/gpui-fast"]
 # Engine flag: run with `cargo test -p quoin-macros-tests --features gpui,gpui-rsx-classes`
 # to compile the UI/expansion tests through the gpui-rsx-classes engine.
 gpui-rsx-classes = ["quoin-macros/gpui-rsx-classes", "quoin/gpui-rsx-classes"]

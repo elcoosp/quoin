@@ -7,7 +7,7 @@ component! {
         }
         render {
             let _ = count.get();
-            gpui::div()
+            gpui_kit::div()
         }
     }
 }

@@ -1,5 +1,5 @@
 // quoin-macros/tests/ui/render_gpui_pass.rs
-use gpui::*;
+use gpui_kit::*;
 use quoin_macros::quoin_render;
 
 fn main() {
