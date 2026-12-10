@@ -66,7 +66,7 @@ pub fn collect_block_idents(block: &syn::Block) -> Vec<proc_macro2::Ident> {
 pub fn force_move_on_closure(expr: &syn::Expr) -> syn::Expr {
     let mut expr = expr.clone();
     if let syn::Expr::Closure(closure) = &mut expr {
-        closure.capture = Some(syn::Token![move](proc_macro2::Span::call_site()));
+        closure.capture = Some(syn::Token![move](proc_macro2::Span::mixed_site()));
     }
     expr
 }
