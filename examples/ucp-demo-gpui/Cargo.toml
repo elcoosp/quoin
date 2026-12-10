@@ -7,5 +7,6 @@ publish = false
 
 [dependencies]
 gpui-kit = { version = "0.13", default-features = false, features = ["component"] }
+gpui-util = { version = "=0.3.16", package = "gpui-pre-util" }
 quoin = { path = "../../quoin", features = ["gpui"] }
 ucp-lib = { path = "../ucp-lib", features = ["gpui"] }
