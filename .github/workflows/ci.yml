@@ -295,7 +295,7 @@ jobs:
           key: gpui
 
       - name: Clippy (GPUI crates)
-        run: cargo clippy --all-targets -p quoin-gpui -p quoin-ui-gpui -- -D warnings
+        run: cargo clippy --all-targets -p quoin-gpui -p quoin-ui-gpui --features gpui -- -D warnings
 
       - name: Install Linux deps for GPUI
         run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev libfreetype6-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
