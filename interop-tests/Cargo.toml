@@ -7,7 +7,7 @@ description = "Phase-0 parity harness between quoin-style and gpui-rsx-core (mig
 
 [dependencies]
 quoin-style = { path = "../quoin-style" }
-gpui-rsx-core = "0.13.0"
+gpui-rsx-core = "0.14.0"
 
 [[bin]]
 name = "class_engine_probe"
