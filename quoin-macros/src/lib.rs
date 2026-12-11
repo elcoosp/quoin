@@ -30,29 +30,44 @@ const fn emitter() -> quoin_macros_core::emit::Emitter {
 /// invocation in the user's crate — keeps every span resolvable.
 /// Diagnostics point at the macro call instead of sub-spans; acceptable
 /// trade-off for expansions that compile everywhere.
-fn normalize_spans(ts: proc_macro2::TokenStream) -> proc_macro2::TokenStream {
+
+/// Emit `ts` as compiler tokens via a string round trip at the
+/// `proc_macro` level. Spans created inside quoin-macros-core point
+/// into its own source files; returning them (even re-parsed as
+/// proc-macro2 fallback tokens) makes newer rustc panic during
+/// expansion conversion (`byte range starts at N but ends at 0`).
+/// Reparsing directly as `proc_macro::TokenStream` yields compiler
+/// spans that convert cleanly. Diagnostics lose sub-span precision.
+fn emit_tokens(ts: proc_macro2::TokenStream) -> TokenStream {
     let call_site = proc_macro2::Span::call_site();
-    ts.into_iter()
-        .map(|tt| match tt {
-            proc_macro2::TokenTree::Group(g) => {
-                let mut g2 = proc_macro2::Group::new(g.delimiter(), normalize_spans(g.stream()));
-                g2.set_span(call_site);
-                proc_macro2::TokenTree::Group(g2)
-            }
-            proc_macro2::TokenTree::Ident(mut i) => {
-                i.set_span(call_site);
-                i.into()
-            }
-            proc_macro2::TokenTree::Punct(mut p) => {
-                p.set_span(call_site);
-                p.into()
-            }
-            proc_macro2::TokenTree::Literal(mut l) => {
-                l.set_span(call_site);
-                l.into()
-            }
-        })
-        .collect()
+    fn normalize(
+        ts: proc_macro2::TokenStream,
+        call_site: proc_macro2::Span,
+    ) -> proc_macro2::TokenStream {
+        ts.into_iter()
+            .map(|tt| match tt {
+                proc_macro2::TokenTree::Group(g) => {
+                    let mut g2 =
+                        proc_macro2::Group::new(g.delimiter(), normalize(g.stream(), call_site));
+                    g2.set_span(call_site);
+                    proc_macro2::TokenTree::Group(g2)
+                }
+                proc_macro2::TokenTree::Ident(mut i) => {
+                    i.set_span(call_site);
+                    i.into()
+                }
+                proc_macro2::TokenTree::Punct(mut p) => {
+                    p.set_span(call_site);
+                    p.into()
+                }
+                proc_macro2::TokenTree::Literal(mut l) => {
+                    l.set_span(call_site);
+                    l.into()
+                }
+            })
+            .collect()
+    }
+    normalize(ts, call_site).into()
 }
 
 #[proc_macro]
@@ -79,7 +94,7 @@ pub fn component(input: TokenStream) -> TokenStream {
         Ok(ast) => ast,
         Err(e) => return e.to_compile_error().into(),
     };
-    normalize_spans(emitter().emit_component(&ast)).into()
+    emit_tokens(emitter().emit_component(&ast))
 }
 
 #[proc_macro]
@@ -109,7 +124,7 @@ pub fn quoin_render(input: TokenStream) -> TokenStream {
         let e = syn::Error::new(proc_macro2::Span::call_site(), msg);
         return e.to_compile_error().into();
     }
-    normalize_spans(emitter().emit_render(&ast)).into()
+    emit_tokens(emitter().emit_render(&ast))
 }
 
 #[proc_macro]
@@ -125,10 +140,9 @@ pub fn quoin_element(input: TokenStream) -> TokenStream {
         Ok(def) => def,
         Err(e) => return e.to_compile_error().into(),
     };
-    normalize_spans(quoin_macros_core::custom_element::expand_custom_element(
+    emit_tokens(quoin_macros_core::custom_element::expand_custom_element(
         def,
     ))
-    .into()
 }
 
 #[proc_macro]
@@ -145,7 +159,7 @@ pub fn effect(input: TokenStream) -> TokenStream {
         Ok(eff) => eff,
         Err(e) => return e.to_compile_error().into(),
     };
-    normalize_spans(emitter().emit_effect(&eff)).into()
+    emit_tokens(emitter().emit_effect(&eff))
 }
 
 #[proc_macro]
@@ -162,5 +176,5 @@ pub fn run_app(input: TokenStream) -> TokenStream {
         Ok(ast) => ast,
         Err(e) => return e.to_compile_error().into(),
     };
-    normalize_spans(emitter().emit_run_app(&ast)).into()
+    emit_tokens(emitter().emit_run_app(&ast))
 }
