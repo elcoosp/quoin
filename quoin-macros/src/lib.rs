@@ -19,6 +19,42 @@ const fn emitter() -> quoin_macros_core::emit::Emitter {
     quoin_macros_core::emit::Emitter
 }
 
+/// Rewrite every generated token's span to this invocation's call site.
+///
+/// `quoin_macros_core` is a regular library dependency of this proc-macro
+/// crate, so spans created inside it (via `Span::call_site()` in emitter
+/// code) resolve to quoin-macros-core's own source files. When those
+/// tokens land in a user crate, newer rustc versions reject the foreign
+/// byte ranges (`byte range starts at N but ends at 0` proc-macro
+/// panics). Normalizing at the boundary — where `call_site()` is this
+/// invocation in the user's crate — keeps every span resolvable.
+/// Diagnostics point at the macro call instead of sub-spans; acceptable
+/// trade-off for expansions that compile everywhere.
+fn normalize_spans(ts: proc_macro2::TokenStream) -> proc_macro2::TokenStream {
+    let call_site = proc_macro2::Span::call_site();
+    ts.into_iter()
+        .map(|tt| match tt {
+            proc_macro2::TokenTree::Group(g) => {
+                let mut g2 = proc_macro2::Group::new(g.delimiter(), normalize_spans(g.stream()));
+                g2.set_span(call_site);
+                proc_macro2::TokenTree::Group(g2)
+            }
+            proc_macro2::TokenTree::Ident(mut i) => {
+                i.set_span(call_site);
+                i.into()
+            }
+            proc_macro2::TokenTree::Punct(mut p) => {
+                p.set_span(call_site);
+                p.into()
+            }
+            proc_macro2::TokenTree::Literal(mut l) => {
+                l.set_span(call_site);
+                l.into()
+            }
+        })
+        .collect()
+}
+
 #[proc_macro]
 /// Defines a framework-agnostic reactive component.
 ///
@@ -43,7 +79,7 @@ pub fn component(input: TokenStream) -> TokenStream {
         Ok(ast) => ast,
         Err(e) => return e.to_compile_error().into(),
     };
-    emitter().emit_component(&ast).into()
+    normalize_spans(emitter().emit_component(&ast)).into()
 }
 
 #[proc_macro]
@@ -73,7 +109,7 @@ pub fn quoin_render(input: TokenStream) -> TokenStream {
         let e = syn::Error::new(proc_macro2::Span::call_site(), msg);
         return e.to_compile_error().into();
     }
-    emitter().emit_render(&ast).into()
+    normalize_spans(emitter().emit_render(&ast)).into()
 }
 
 #[proc_macro]
@@ -89,7 +125,10 @@ pub fn quoin_element(input: TokenStream) -> TokenStream {
         Ok(def) => def,
         Err(e) => return e.to_compile_error().into(),
     };
-    quoin_macros_core::custom_element::expand_custom_element(def).into()
+    normalize_spans(quoin_macros_core::custom_element::expand_custom_element(
+        def,
+    ))
+    .into()
 }
 
 #[proc_macro]
@@ -106,7 +145,7 @@ pub fn effect(input: TokenStream) -> TokenStream {
         Ok(eff) => eff,
         Err(e) => return e.to_compile_error().into(),
     };
-    emitter().emit_effect(&eff).into()
+    normalize_spans(emitter().emit_effect(&eff)).into()
 }
 
 #[proc_macro]
@@ -123,5 +162,5 @@ pub fn run_app(input: TokenStream) -> TokenStream {
         Ok(ast) => ast,
         Err(e) => return e.to_compile_error().into(),
     };
-    emitter().emit_run_app(&ast).into()
+    normalize_spans(emitter().emit_run_app(&ast)).into()
 }

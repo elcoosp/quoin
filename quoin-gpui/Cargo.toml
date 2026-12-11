@@ -23,6 +23,9 @@ gpui = { version = "0.3.0", features = ["test-support"] }
 gpui_platform = { version = "0.3.0", features = ["test-support"] }
 
 [features]
+# The upstream (`gpui-pre`-named) engine is the default; select the fast
+# engine with `--no-default-features --features gpui-fast`.
+default = ["gpui"]
 gpui = ["dep:gpui-kit", "gpui-kit/gpui-pre"]
 gpui-fast = ["dep:gpui-kit", "gpui-kit/gpui-fast"]
 

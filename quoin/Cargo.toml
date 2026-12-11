@@ -17,7 +17,7 @@ quoin-core = { path = "../quoin-core" }
 futures-core = "0.3"
 
 # Adapter crates (optional, pulled in by feature flags)
-quoin-gpui      = { path = "../quoin-gpui",      optional = true }
+quoin-gpui      = { path = "../quoin-gpui",      optional = true, default-features = false }
 quoin-dioxus    = { path = "../quoin-dioxus",    optional = true }
 quoin-leptos    = { path = "../quoin-leptos",    optional = true }
 quoin-xilem     = { path = "../quoin-xilem",     optional = true }
@@ -33,7 +33,7 @@ gpui-rsx = { version = "0.13.0", optional = true }
 
 # UCP crates (optional)
 quoin-ui        = { path = "../quoin-ui",        optional = true }
-quoin-ui-gpui   = { path = "../quoin-ui-gpui",   optional = true }
+quoin-ui-gpui   = { path = "../quoin-ui-gpui",   optional = true, default-features = false }
 
 # Testing & devtools (optional)
 quoin-testkit   = { path = "../quoin-testkit",   optional = true }
