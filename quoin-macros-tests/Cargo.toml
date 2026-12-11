@@ -10,8 +10,8 @@ quoin = { path = "../quoin" }
 quoin-macros = { path = "../quoin-macros" }
 
 # GPUI is a feature, just like you want!
-gpui-kit = { version = "0.13", optional = true, default-features = false, features = ["component"] }
-gpui = { version = "=0.3.16", package = "gpui-pre", optional = true }
+gpui-kit = { git = "https://github.com/longbridge/gpui-kit?branch=main#crates/kit", optional = true, default-features = false, features = ["component"] }
+gpui = { version = "0.3.0", optional = true }
 quoin-gpui = { path = "../quoin-gpui", default-features = false, optional = true }
 quoin-ui-gpui = { path = "../quoin-ui-gpui", default-features = false, optional = true }
 

@@ -13,10 +13,16 @@ license = "MIT"
 [dependencies]
 quoin-ui = { path = "../quoin-ui" }
 log = "0.4"
-gpui-kit = { version = "0.13", optional = true, default-features = false, features = ["component"] }
+# gpui-kit `main` builds on the official crates.io gpui 0.3.0 (the 0.13.0
+# crates.io release still builds on gpui-pre snapshots, which are a
+# distinct crate whose types cannot mix with official gpui).
+gpui-kit = { git = "https://github.com/longbridge/gpui-kit?branch=main#crates/kit", optional = true, default-features = false, features = ["component"] }
+# Direct dep so macro expansions that spell `gpui::…` (the `Action`
+# derive in node_renderer) resolve in this crate.
+gpui = { version = "0.3.0", optional = true }
 
 [features]
-gpui = ["dep:gpui-kit", "gpui-kit/gpui-pre"]
+gpui = ["dep:gpui-kit", "dep:gpui", "gpui-kit/gpui-pre"]
 gpui-fast = ["dep:gpui-kit", "gpui-kit/gpui-fast"]
 
 [lints]

@@ -13,14 +13,14 @@ repository.workspace = true
 
 [dependencies]
 quoin-core = { path = "../quoin-core" }
-gpui-kit = { version = "0.13", optional = true, default-features = false, features = ["component"] }
+gpui-kit = { git = "https://github.com/longbridge/gpui-kit?branch=main#crates/kit", optional = true, default-features = false, features = ["component"] }
 futures = "0.3"
 send_wrapper = "0.6"
 
 [dev-dependencies]
 quoin-conformance = { path = "../quoin-conformance", features = ["gpui"] }
-gpui = { version = "=0.3.16", package = "gpui-pre", features = ["test-support"] }
-gpui-platform = { version = "=0.3.16", package = "gpui-pre-platform", features = ["test-support"] }
+gpui = { version = "0.3.0", features = ["test-support"] }
+gpui_platform = { version = "0.3.0", features = ["test-support"] }
 
 [features]
 gpui = ["dep:gpui-kit", "gpui-kit/gpui-pre"]

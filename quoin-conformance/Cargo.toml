@@ -14,9 +14,9 @@ quoin-core = { path = "../quoin-core", default-features = false }
 futures = "0.3"
 
 # Optional dependencies for specific adapters
-# gpui is the official GPUI crate on crates.io; pinning it here keeps the
-# GPUI test builds reproducible and avoids a 500 MB git checkout.
-gpui-kit = { version = "0.13", optional = true }
+# gpui-kit `main` builds on the official crates.io gpui 0.3.0; the 0.13.0
+# crates.io release still builds on gpui-pre snapshots (distinct crate).
+gpui-kit = { git = "https://github.com/longbridge/gpui-kit?branch=main#crates/kit", optional = true }
 
 [dev-dependencies]
 quoin-testkit = { path = "../quoin-testkit" }

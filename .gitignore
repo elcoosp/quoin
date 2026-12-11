@@ -21,3 +21,7 @@ ship.sh
 # Build-time backups
 *.bak
 *.orig
+
+# Local gpui-fast checkout (was accidentally committed as a submodule gitlink
+# without .gitmodules in 144846c; nothing in the build references it)
+third_party/gpui-fast-patched/

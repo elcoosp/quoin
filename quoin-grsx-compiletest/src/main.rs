@@ -2,8 +2,8 @@
 //!
 //! Every `quoin_render!` here must *type-check* against the vendored GPUI
 //! stub (whose builder surface is generated from quoin's pinned
-//! `gpui-pre@0.3.10` snapshot). This proves the emitted chains reference
-//! methods that actually exist, without paying the multi-minute gpui-pre
+//! `gpui` 0.3 snapshot). This proves the emitted chains reference
+//! methods that actually exist, without paying the multi-minute gpui
 //! build. Rendering behavior is covered by the real-GPUI crates.
 //!
 //! Coverage:

@@ -8,7 +8,7 @@ description = "Compiles gpui-rsx-classes engine expansions against the vendored 
 [dependencies]
 # The macro crates with the new engine enabled. No real GPUI: emitted chains
 # are type-checked against the vendored gpui-stub, whose builder surface is
-# generated from the same gpui-pre@0.3.10 snapshot quoin pins.
+# generated from the same GPUI 0.3 surface quoin pins.
 quoin-macros = { path = "../quoin-macros", features = ["gpui", "gpui-rsx-classes"] }
 gpui = { package = "gpui-rsx-gpui-stub", path = "../third_party/gpui-stub" }
 
