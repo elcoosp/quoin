@@ -8,6 +8,7 @@ use crate::emit::common::{find_arg_bool, find_arg_expr, find_arg_f32, find_arg_s
 use crate::render_ast::Element;
 use proc_macro2::TokenStream;
 use quote::quote;
+use syn::spanned::Spanned;
 
 use super::{emit_node, handler, style};
 
@@ -933,7 +934,8 @@ pub(crate) fn emit_data_table(el: &Element, _ctx: &mut super::EmitterCtx) -> Tok
             });
             match find_arg_expr(col, "render") {
                 Some(render_expr) => {
-                    let render = crate::transpile::force_move_on_closure(render_expr);
+                    let render =
+                        crate::transpile::force_move_on_closure(render_expr, render_expr.span());
                     row_cells.push(quote! {
                         (#render)(&__row)
                     });

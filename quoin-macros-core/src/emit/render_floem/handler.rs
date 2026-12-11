@@ -20,6 +20,7 @@ use crate::transpile::{collect_handler_idents_excluding_params, force_move_on_cl
 use proc_macro2::TokenStream;
 use quote::quote;
 use syn::Expr;
+use syn::spanned::Spanned;
 
 /// The shadow-clone block + user closure for a quoin handler expression.
 ///
@@ -32,7 +33,7 @@ pub(crate) fn handler_block(
     ctx: &mut super::EmitterCtx,
 ) -> (TokenStream, proc_macro2::Ident) {
     let shadows = capture_shadows(handler, ctx);
-    let handler_move = force_move_on_closure(handler);
+    let handler_move = force_move_on_closure(handler, handler.span());
     (
         quote! {
             #(#shadows)*

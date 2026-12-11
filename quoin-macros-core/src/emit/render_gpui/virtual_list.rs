@@ -3,6 +3,7 @@ use crate::render_ast::Element;
 use crate::transpile::force_move_on_closure;
 use proc_macro2::TokenStream;
 use quote::quote;
+use syn::spanned::Spanned;
 
 /// Emits a `virtual_list(...)` element as a real `gpui_component`
 /// (gpui-base) `v_virtual_list` with a uniform item size and a
@@ -22,7 +23,7 @@ pub(crate) fn emit_virtual_list(el: &Element) -> TokenStream {
     // DSL children (`for[item in …] { … }` style bodies) are not supported
     // here; the renderer must be a single expression closure.
     let render_expr = find_arg_expr(el, "render").expect("virtual_list requires 'render:' closure");
-    let render_with_move = force_move_on_closure(render_expr);
+    let render_with_move = force_move_on_closure(render_expr, render_expr.span());
 
     let width_lit = proc_macro2::Literal::f32_suffixed(item_width);
     let height_lit = proc_macro2::Literal::f32_suffixed(item_height);

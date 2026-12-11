@@ -62,11 +62,13 @@ pub fn collect_block_idents(block: &syn::Block) -> Vec<proc_macro2::Ident> {
 }
 
 /// Ensure the outermost closure has `move`. Non-closure exprs are returned unchanged.
+/// `span` must come from the caller's source (e.g. `expr.span()`) so the `move`
+/// token resolves in the correct crate context.
 #[must_use]
-pub fn force_move_on_closure(expr: &syn::Expr) -> syn::Expr {
+pub fn force_move_on_closure(expr: &syn::Expr, span: proc_macro2::Span) -> syn::Expr {
     let mut expr = expr.clone();
     if let syn::Expr::Closure(closure) = &mut expr {
-        closure.capture = Some(syn::Token![move](proc_macro2::Span::mixed_site()));
+        closure.capture = Some(syn::Token![move](span));
     }
     expr
 }

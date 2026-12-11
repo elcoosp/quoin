@@ -4,6 +4,7 @@ use crate::transpile::force_move_on_closure;
 use proc_macro2::TokenStream;
 use quote::quote;
 use syn::Expr;
+use syn::spanned::Spanned;
 
 /// Per-compilation counter giving `data_table`s without an explicit `id:` a
 /// deterministic persistence key (same scheme as scroll divs in
@@ -75,7 +76,7 @@ pub(crate) fn emit_data_table(el: &Element) -> TokenStream {
     let renderer_closures = renderer_closures(&columns, &row_ty);
 
     let on_sort_tokens = on_sort_expr.map_or(quote! { None }, |expr| {
-        let with_move = force_move_on_closure(expr);
+        let with_move = force_move_on_closure(expr, expr.span());
         quote! {
             Some(::std::sync::Arc::new(#with_move))
         }

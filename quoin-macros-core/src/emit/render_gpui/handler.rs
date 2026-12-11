@@ -2,6 +2,7 @@ use crate::transpile::{collect_handler_idents_excluding_params, force_move_on_cl
 use proc_macro2::TokenStream;
 use quote::quote;
 use syn::Expr;
+use syn::spanned::Spanned;
 
 pub(crate) fn wrap_handler(handler_expr: &Expr) -> TokenStream {
     let idents = collect_handler_idents_excluding_params(handler_expr);
@@ -9,7 +10,7 @@ pub(crate) fn wrap_handler(handler_expr: &Expr) -> TokenStream {
         .iter()
         .map(|id| quote! { let #id = #id.clone(); })
         .collect();
-    let handler_with_move = force_move_on_closure(handler_expr);
+    let handler_with_move = force_move_on_closure(handler_expr, handler_expr.span());
     quote! {
         {
             #(#shadows)*

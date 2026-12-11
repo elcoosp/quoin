@@ -3,6 +3,7 @@ use crate::render_ast::{Element, RenderNode};
 use crate::transpile::force_move_on_closure;
 use proc_macro2::TokenStream;
 use quote::quote;
+use syn::spanned::Spanned;
 
 /// Emits a `tabs(...)` element as a real `gpui_component::TabBar` with
 /// `Tab` children.
@@ -15,7 +16,7 @@ use quote::quote;
 pub(crate) fn emit_tabs(el: &Element) -> TokenStream {
     let active_expr = find_arg_expr(el, "active").expect("tabs require 'active' argument");
     let on_click_expr = find_arg_expr(el, "on_click").expect("tabs require 'on_click' callback");
-    let on_click_with_move = force_move_on_closure(on_click_expr);
+    let on_click_with_move = force_move_on_closure(on_click_expr, on_click_expr.span());
     let id = find_arg_string(el, "id").unwrap_or_else(|| "tabs".to_string());
 
     let mut tabs: Vec<TokenStream> = Vec::new();

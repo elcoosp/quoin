@@ -10,6 +10,7 @@ use crate::transpile::collect_handler_idents;
 use crate::transpile::force_move_on_closure;
 use proc_macro2::TokenStream;
 use quote::quote;
+use syn::spanned::Spanned;
 
 /// Expands a `tabs` element into Dioxus view tokens.
 ///
@@ -33,7 +34,7 @@ fn emit_tabs_shadcn(el: &Element) -> TokenStream {
     let active_expr = find_arg_expr(el, "active").expect("tabs require 'active' argument");
     let on_click_expr = find_arg_expr(el, "on_click").expect("tabs require 'on_click' callback");
 
-    let on_click_with_move = force_move_on_closure(on_click_expr);
+    let on_click_with_move = force_move_on_closure(on_click_expr, on_click_expr.span());
 
     let tab_triggers: Vec<TokenStream> = el
         .children
@@ -105,7 +106,7 @@ fn emit_tabs_html(el: &Element) -> TokenStream {
         .filter(|id| !param_names.contains(&id.to_string()))
         .collect();
 
-    let on_click_with_move = force_move_on_closure(on_click_expr);
+    let on_click_with_move = force_move_on_closure(on_click_expr, on_click_expr.span());
 
     let tab_elements: Vec<TokenStream> = el
         .children
