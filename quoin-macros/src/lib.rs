@@ -19,7 +19,38 @@ const fn emitter() -> quoin_macros_core::emit::Emitter {
     quoin_macros_core::emit::Emitter
 }
 
-/// Rewrite every generated token's span to this invocation's call site.
+/// Rewrite every token's span in `ts` to `call_site`, recursively.
+fn normalize_token_spans(
+    ts: proc_macro2::TokenStream,
+    call_site: proc_macro2::Span,
+) -> proc_macro2::TokenStream {
+    ts.into_iter()
+        .map(|tt| match tt {
+            proc_macro2::TokenTree::Group(g) => {
+                let mut g2 = proc_macro2::Group::new(
+                    g.delimiter(),
+                    normalize_token_spans(g.stream(), call_site),
+                );
+                g2.set_span(call_site);
+                proc_macro2::TokenTree::Group(g2)
+            }
+            proc_macro2::TokenTree::Ident(mut i) => {
+                i.set_span(call_site);
+                i.into()
+            }
+            proc_macro2::TokenTree::Punct(mut p) => {
+                p.set_span(call_site);
+                p.into()
+            }
+            proc_macro2::TokenTree::Literal(mut l) => {
+                l.set_span(call_site);
+                l.into()
+            }
+        })
+        .collect()
+}
+
+/// Emit `ts` with every span rewritten to this invocation's call site.
 ///
 /// `quoin_macros_core` is a regular library dependency of this proc-macro
 /// crate, so spans created inside it (via `Span::call_site()` in emitter
@@ -30,44 +61,9 @@ const fn emitter() -> quoin_macros_core::emit::Emitter {
 /// invocation in the user's crate — keeps every span resolvable.
 /// Diagnostics point at the macro call instead of sub-spans; acceptable
 /// trade-off for expansions that compile everywhere.
-
-/// Emit `ts` as compiler tokens via a string round trip at the
-/// `proc_macro` level. Spans created inside quoin-macros-core point
-/// into its own source files; returning them (even re-parsed as
-/// proc-macro2 fallback tokens) makes newer rustc panic during
-/// expansion conversion (`byte range starts at N but ends at 0`).
-/// Reparsing directly as `proc_macro::TokenStream` yields compiler
-/// spans that convert cleanly. Diagnostics lose sub-span precision.
 fn emit_tokens(ts: proc_macro2::TokenStream) -> TokenStream {
     let call_site = proc_macro2::Span::call_site();
-    fn normalize(
-        ts: proc_macro2::TokenStream,
-        call_site: proc_macro2::Span,
-    ) -> proc_macro2::TokenStream {
-        ts.into_iter()
-            .map(|tt| match tt {
-                proc_macro2::TokenTree::Group(g) => {
-                    let mut g2 =
-                        proc_macro2::Group::new(g.delimiter(), normalize(g.stream(), call_site));
-                    g2.set_span(call_site);
-                    proc_macro2::TokenTree::Group(g2)
-                }
-                proc_macro2::TokenTree::Ident(mut i) => {
-                    i.set_span(call_site);
-                    i.into()
-                }
-                proc_macro2::TokenTree::Punct(mut p) => {
-                    p.set_span(call_site);
-                    p.into()
-                }
-                proc_macro2::TokenTree::Literal(mut l) => {
-                    l.set_span(call_site);
-                    l.into()
-                }
-            })
-            .collect()
-    }
-    normalize(ts, call_site).into()
+    normalize_token_spans(ts, call_site).into()
 }
 
 #[proc_macro]
