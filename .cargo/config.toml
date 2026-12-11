@@ -14,3 +14,9 @@
 # walks up from its target/tests/trybuild working directory.
 [build]
 rustflags = ["-L", "native=/home/z/.local/opt/xkb/usr/lib/x86_64-linux-gnu"]
+
+# gpui-kit is consumed from a git monorepo subdirectory
+# (`...gpui-kit?branch=main#crates/kit`); the git-CLI fetch path cannot
+# handle the `#subdir` fragment, libgit2 can.
+[net]
+git-fetch-with-cli = false
