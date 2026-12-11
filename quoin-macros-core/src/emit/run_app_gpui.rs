@@ -13,7 +13,7 @@ pub fn emit_run_app(input: &RunAppInput) -> TokenStream {
     };
 
     quote! {
-        use gpui::AppContext;
+        use gpui::{AppContext, TaskExt};
 
         fn main() {
             quoin::launch(|app_cx: &mut gpui::App| {
@@ -28,7 +28,9 @@ pub fn emit_run_app(input: &RunAppInput) -> TokenStream {
                             #component::new(cx, ctx, Default::default())
                         })
                     })
-                    .unwrap();
+                    // gpui 0.3.0 opens windows asynchronously: detach the
+                    // task and log failures instead of unwrapping a Result.
+                    .detach_and_log_err(app_cx);
                 app_cx.activate(true);
             });
         }

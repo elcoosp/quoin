@@ -377,7 +377,7 @@ pub type GpuiJoinHandle<T> = SharedJoinHandle<T, GpuiTask>;
 ///     quoin::launch(|app_cx: &mut gpui::App| {
 ///         app_cx.open_window(gpui::WindowOptions::default(), |window, cx| {
 ///             // ...
-///         }).unwrap();
+///         }).detach();
 ///         app_cx.activate(true);
 ///     });
 /// }
