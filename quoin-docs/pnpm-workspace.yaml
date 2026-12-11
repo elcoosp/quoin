@@ -7,4 +7,7 @@ minimumReleaseAgeExclude:
   - "@elcoosp/*"
   - '@astrojs/runtime@0.1.2'
   - astro@7.4.13
+  - astro@7.5.0
+  - playwright@1.66.0
+  - playwright-core@1.66.0
 overrides:
