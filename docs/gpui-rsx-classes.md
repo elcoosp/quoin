@@ -30,8 +30,7 @@ quoin_render! { div(class: "text-blue-400 w-1/2 focus:border-blue-500") { … } 
   grid placement — resolved at expansion time by
   `gpui_rsx_core::analyze_class` in **strict mode** (unknown classes stay
   compile errors with did-you-mean suggestions, preserving quoin's contract;
-  negative utilities like `-mt-2` are rejected in strict mode by
-  gpui-rsx-core 0.10.2 with its own guidance).
+  negative utilities like `-mt-2` resolve as new vocabulary).
 - **New state variants.** `focus:`, `focus-visible:`, `active:`,
   `group-hover:`, `group-active:` (with named groups) — `hover:` was already
   supported and keeps its exact shape. Non-hover variants automatically make
@@ -96,7 +95,7 @@ of the flag proving byte-parity in real apps.
 1. **`interop-tests`** — the Phase-0 parity harness, committed as a workspace
    crate: 34/34 theme-token classes byte-identical through gpui-rsx's
    `Theme`, the vocabulary-superset gate, the Tailwind scale gate, and the
-   variant table (all APIs compiled against gpui-rsx-core 0.10.2).
+   variant table (all APIs compiled against gpui-rsx-core 0.14.0).
 2. **`quoin-macros-core` unit tests** (`--features gpui-rsx-classes`) — the
    decision policy table above, per class, at token level.
 3. **`quoin-grsx-compiletest`** — compiles full `quoin_render!` expansions
@@ -111,7 +110,8 @@ of the flag proving byte-parity in real apps.
 
 ## Version discipline
 
-`gpui-rsx-core` / `gpui-rsx` pin `0.10.2`, whose tables are generated from
-`gpui-pre@0.3.10` — exactly quoin's pin (and gpui-component 0.8.1's). Bump
-all of them together; gpui-rsx's `cargo xtask check-gpui` guards the pairing
-upstream.
+`gpui-rsx-core` / `gpui-rsx` pin `0.14.0`. Bump them together (the proc-macro
+shell and the core engine must agree); gpui-rsx's `cargo xtask check-gpui`
+guards the pairing upstream. The vendored stub under `third_party/` still
+carries the v0.10.2-generated builder surface — regenerating it is a separate
+vendoring task, not part of a version bump.

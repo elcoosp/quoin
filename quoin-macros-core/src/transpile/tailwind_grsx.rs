@@ -415,17 +415,26 @@ mod tests {
     }
 
     #[test]
-    fn negative_utilities_are_rejected_in_strict_mode() {
-        // gpui-rsx 0.10.2 rejects negative utilities in strict mode with its
-        // own guidance ("Did you mean `mt-2`?"). Strict is the engine's
-        // default here, preserving quoin's fail-fast contract; the class is
-        // not silently accepted.
+    fn negative_utilities_resolve_in_strict_mode() {
+        // Negative utilities landed upstream after gpui-rsx-core 0.10.2
+        // (commit #108) and resolve in strict mode on current pins: `-mt-2`
+        // is new vocabulary through the engine, like the palette/fractions
+        // above — quoin's own parser rejects it, so the fail-fast contract
+        // for genuinely unknown classes is unaffected.
         let styles = transpile_class("-mt-2");
-        assert!(!styles.errors.is_empty(), "strict mode must reject -mt-2");
-        let s = norm(&styles.errors[0]);
         assert!(
-            s.contains("strictmode"),
-            "expected the strict-mode guidance, got `{s}`"
+            styles.errors.is_empty(),
+            "-mt-2 must resolve: {}",
+            token_string(&styles.errors)
+        );
+        let s = token_string(&styles.normal);
+        assert!(
+            s.contains("mt("),
+            "expected a margin-top lowering, got `{s}`"
+        );
+        assert!(
+            s.contains("-8"),
+            "expected the negated 8px spacing, got `{s}`"
         );
     }
 

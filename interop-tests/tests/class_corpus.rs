@@ -211,6 +211,9 @@ fn previously_unknown_classes_resolve_through_gpui_rsx() {
         "active:bg-blue-700",
         "group-hover:bg-red-500",
         "w-1/2",
+        // Negative utilities landed upstream after 0.10.2 (commit #108) and
+        // resolve on current pins.
+        "-mt-2",
     ] {
         let outcome = analyze_class(class, tw_mode.clone()).outcome;
         assert!(
@@ -218,13 +221,4 @@ fn previously_unknown_classes_resolve_through_gpui_rsx() {
             "`{class}` (listed as a vocabulary gain in report §4.2) is not Supported"
         );
     }
-    // Negative utilities are NOT in gpui-rsx-core 0.10.2 (upstream main added
-    // them later, commit #108): not a regression — quoin rejects them too.
-    assert!(
-        !matches!(
-            analyze_class("-mt-2", tw_mode).outcome,
-            ClassOutcome::Supported(_)
-        ),
-        "-mt-2 unexpectedly resolved on 0.10.2 — update the vocabulary notes"
-    );
 }
