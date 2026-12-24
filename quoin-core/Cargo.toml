@@ -16,8 +16,12 @@ categories = ["gui", "asynchronous", "rust-patterns"]
 futures-core = "0.3"
 futures-channel = { version = "0.3", default-features = false, features = ["std"] }
 futures-util = { version = "0.3", default-features = false, features = ["std", "async-await"] }
+
 # Native fallback timer for `Executor::sleep` (background timer thread,
-# no ambient async runtime required).
+# no ambient async runtime required). Native-only: wasm gets the browser
+# timer through `gloo-timers` below, and keeping `futures-timer` out of the
+# wasm graph silences the unused-dependency warning the wasm32 build emits.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 futures-timer = "3.0"
 
 [dev-dependencies]

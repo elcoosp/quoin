@@ -71,7 +71,8 @@ fn wasm_sleep(duration: Duration) -> SyncSleepFuture {
     let (tx, rx) = futures_channel::oneshot::channel::<()>();
     // Browsers cap `setTimeout` delays at 2^31-1 ms (also `gloo-timers` 0.3
     // takes a `u32`); clamp so the rounding stays lossless.
-    let millis = duration.as_millis().min(i32::MAX as u128) as u32;
+    let millis = u32::try_from(duration.as_millis().min(i32::MAX as u128))
+        .expect("the value is clamped to i32::MAX, which fits u32");
     wasm_bindgen_futures::spawn_local(async move {
         gloo_timers::future::TimeoutFuture::new(millis).await;
         let _ = tx.send(());

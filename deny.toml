@@ -1,0 +1,81 @@
+# cargo-deny policy — integrated per ROADMAP.md Phase 0 / M0.2:
+# "Integrate cargo audit, cargo deny, and rustfmt/clippy checks."
+# Run `cargo deny check`; CI enforces it in the security-gates job.
+
+[graph]
+# Check every feature combination the facade offers, so advisories and
+# license gaps against the optional adapter dependency stacks (Leptos,
+# Dioxus, Floem, Xilem, GPUI) are caught, not just the default graph.
+all-features = true
+
+[advisories]
+version = 2
+# Unmaintained dependencies are flagged only when the workspace itself
+# depends on them directly: the workspace deliberately pins pre-1.0
+# upstream branches (floem, xilem, gpui-kit — see docs/BACKEND-PARITY.md),
+# so scanning all transitive edges would mean forking upstreams on every
+# upstream warning instead of watching them.
+unmaintained = "workspace"
+
+[licenses]
+version = 2
+# The license atoms actually present in Cargo.lock (verified against
+# `cargo metadata`), not a wish list: each of these appears on at least one
+# real dependency, and disjunctive expressions never rely on the more
+# permissive arm being listed (e.g. `... OR LGPL-2.1-or-later` is satisfied
+# by its MIT/Apache-2.0 arms).
+allow = [
+  "0BSD",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "BSL-1.0",
+  "CC0-1.0",
+  "ISC",
+  "MIT",
+  "MPL-2.0",
+  "Unicode-3.0",
+  "Unlicense",
+  "Zlib",
+]
+# The workspace's own example/test/stub crates (counter-lib, todo-core,
+# fetch-core, devtools-demo, quoin-macros-tests, quoin-interop-tests,
+# quoin-grsx-compiletest, the vendored gpui-rsx stub) are path-only,
+# unpublished members without SPDX fields. The repository is MIT
+# (LICENSE.md; workspace.package.license = "MIT") — skip license checks for
+# unpublished members instead of stamping nine manifests.
+private = { ignore = true }
+confidence-threshold = 0.93
+
+# The `ui` subcrate of the shadcn-dioxus git pin synthesizes its manifest
+# without a license field, and ships no license file inside its own
+# directory; the repository root carries LICENSE.md (MIT, Copyright (c)
+# 2025 Maxime Bele / 2023 shadcn) — clarified from that file one level up.
+[[licenses.clarify]]
+crate = "ui"
+expression = "MIT"
+license-files = [{ path = "../../LICENSE.md", hash = 0x71ab4019 }]
+
+[bans]
+# Duplicate dependency versions stay visible as warnings; denying outright
+# would require coordinating upgrades across the pre-1.0 git pins upstream.
+multiple-versions = "warn"
+deny = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+# The deliberate pre-1.0 git pins the workspace documents in
+# docs/BACKEND-PARITY.md, their transitive ecosystem crates, and the shadcn
+# forks — anything outside these orgs fails the gate.
+allow-org.github = [
+  "MBeliou",     # shadcn-dioxus
+  "elcoosp",     # quoin, floem-shadcn
+  "harana-oss",  # leptos-shadcn-ui fork
+  "jrmoulton",   # understory (floem ecosystem, rev-pinned)
+  "lapce",       # floem
+  "linebender",  # xilem
+  "longbridge",  # gpui-kit
+  "slack2450",   # tailwind-fuse (quoin-style class merging)
+]

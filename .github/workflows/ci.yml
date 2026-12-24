@@ -40,7 +40,7 @@ jobs:
 
       - name: Clippy (framework-free crates)
         run: |
-          cargo clippy --all-targets -p quoin-core -p quoin-macros-core \
+          cargo clippy --all-targets -p quoin -p quoin-core -p quoin-macros-core \
             -p quoin-macros -p quoin-ui -p quoin-conformance \
             -p quoin-testkit -p quoin-devtools -- -D warnings
 
@@ -84,6 +84,132 @@ jobs:
 
       - name: Run doctests
         run: cargo test --doc -p quoin-core -p quoin-testkit -p quoin-devtools
+
+  # -----------------------------------------------------------------------
+  # M0.2 (ROADMAP Phase 0): "CI for Linux, macOS, Windows, and WASM
+  # targets". The framework-free core suite runs on every OS; the WASM
+  # target is a first-class gate, not a follow-up — the browser-facing
+  # `keys` runtime (quoin_core::keys) only compiles on wasm, so
+  # wasm-bindgen drift fails here loudly.
+  # -----------------------------------------------------------------------
+  test-core-macos:
+    name: Test Core (macOS)
+    runs-on: macos-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install cargo-nextest
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run core + tooling tests
+        run: |
+          cargo nextest run -p quoin-core -p quoin-macros-core -p quoin-conformance \
+            -p quoin-testkit -p quoin-devtools
+
+      - name: Run facade tests
+        run: cargo nextest run -p quoin
+      - name: Run headless e2e examples
+        run: cargo nextest run -p todo-core -p fetch-core -p devtools-demo
+
+      - name: Run doctests
+        run: cargo test --doc -p quoin-core -p quoin-testkit -p quoin-devtools
+
+  test-core-windows:
+    name: Test Core (Windows)
+    runs-on: windows-latest
+    needs: check
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install cargo-nextest
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run core + tooling tests
+        run: |
+          cargo nextest run -p quoin-core -p quoin-macros-core -p quoin-conformance \
+            -p quoin-testkit -p quoin-devtools
+
+      - name: Run facade tests
+        run: cargo nextest run -p quoin
+      - name: Run headless e2e examples
+        run: cargo nextest run -p todo-core -p fetch-core -p devtools-demo
+
+      - name: Run doctests
+        run: cargo test --doc -p quoin-core -p quoin-testkit -p quoin-devtools
+
+  wasm-gate:
+    name: WASM Target Gate
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: wasm
+
+      - name: Check framework-free crates on wasm32
+        run: cargo check --target wasm32-unknown-unknown -p quoin-core -p quoin
+
+      - name: Clippy (wasm32)
+        run: cargo clippy --target wasm32-unknown-unknown -p quoin-core -p quoin -- -D warnings
+
+  # -----------------------------------------------------------------------
+  # M0.2 (ROADMAP Phase 0): "Integrate cargo audit, cargo deny, and
+  # rustfmt/clippy checks" — the supply-chain half. `cargo deny check`
+  # enforces the advisory/license/ban/source policy in `deny.toml`;
+  # `cargo audit` fails on RustSec advisories (warning-level classes are
+  # tuned there, failures are real).
+  # -----------------------------------------------------------------------
+  security-gates:
+    name: Security & Supply-Chain Gates
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install cargo-deny and cargo-audit
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny,cargo-audit
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: cargo deny check
+        run: cargo deny check
+
+      - name: cargo audit
+        run: cargo audit
 
   # -----------------------------------------------------------------------
   # Adapter tests (one job per framework — heavy crates compile in parallel)

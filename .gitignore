@@ -15,6 +15,10 @@ ship.sh
 
 # Local PR body draft (regenerated per milestone; never committed)
 .github/pr-body.md
+
+# Local delivery manifest (one [[commit]] block per dirty file; regenerated
+# per milestone; never committed)
+ship.toml
 .vercel
 .env*
 

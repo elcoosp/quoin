@@ -162,13 +162,20 @@ impl KeydownHandle {
 pub fn attach_window_keydown(handler: impl Fn(&KeyEvent) + 'static) -> KeydownHandle {
     #[cfg(target_arch = "wasm32")]
     {
+        use wasm_bindgen::JsCast;
+
         let Some(window) = web_sys::window() else {
             return KeydownHandle(KeydownHandleInner::Detached);
         };
-        let closure = wasm_bindgen::closure::Closure::new(move |ev: web_sys::Event| {
-            let kb = ev.unchecked_into::<web_sys::KeyboardEvent>();
-            handler(&KeyEvent::from_web_event(&kb));
-        });
+        // wasm-bindgen 0.2.130's `Closure::new` no longer infers the closure
+        // object type from the literal (Fn/FnMut/FnOnce are all candidates),
+        // so the DOM event handler type is spelled out here. The handler is
+        // invoked once per keystroke, hence `FnMut`.
+        let closure: wasm_bindgen::closure::Closure<dyn FnMut(web_sys::Event)> =
+            wasm_bindgen::closure::Closure::new(move |ev: web_sys::Event| {
+                let kb = ev.unchecked_into::<web_sys::KeyboardEvent>();
+                handler(&KeyEvent::from_web_event(&kb));
+            });
         let callback = closure.as_ref().unchecked_ref::<js_sys::Function>().clone();
         let _ = window.add_event_listener_with_callback("keydown", &callback);
         KeydownHandle(KeydownHandleInner::Attached(Box::new(move || {
