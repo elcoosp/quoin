@@ -239,7 +239,7 @@ fn run_app_expands_to_a_main_installing_the_pump() {
         "run_app! must install the rebuild pump notifier:\n{text}"
     );
     assert!(
-        text.contains("new_simple_with_tokio"),
+        text.contains("new_with_runtime"),
         "one tokio runtime serves the context and the driver:\n{text}"
     );
 }

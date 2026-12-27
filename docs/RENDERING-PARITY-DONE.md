@@ -26,7 +26,7 @@ text (`flex`/`label`, compile-time text-style cascading), `button`,
 `dropdown_menu` (inline items), keyed/unkeyed `for`, `if`/`else` (one
 `boxed()` seam), and — new in this push — real `component!`/`run_app!`
 lowerings (state struct + `fn new(ctx)` + `fn app_logic()` beside the
-rebuild pump, booted through `Xilem::new_simple_with_tokio` sharing the
+rebuild pump, booted through `Xilem::new_with_runtime` sharing the
 context's tokio runtime). Deliberately unsupported, each with its reason in
 `docs/BACKEND-PARITY.md` and enforced both ways by the machine-checked
 `emit::parity::BACKEND_PARITY` table: Xilem rejects `tooltip` (masonry has

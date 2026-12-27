@@ -16,7 +16,7 @@
 //!
 //! `run_app!` expands to a `main` that builds the context, installs the
 //! pump notifier, constructs the component, and boots
-//! `Xilem::new_simple_with_tokio` with the context's own runtime (one tokio
+//! `Xilem::new_with_runtime` with the context's own runtime (one tokio
 //! runtime serves the app's async work and the driver).
 //!
 //! The v1 action type is `()`: button callbacks mutate signals, they do not
@@ -177,7 +177,7 @@ pub fn emit_component(ast: &ComponentAst) -> TokenStream {
             /// type free of the `&mut self` lifetime (edition 2024 RPITs
             /// capture all in-scope lifetimes), so the method satisfies
             /// `for<'a> FnMut(&mut Self) -> View` — the bound
-            /// `Xilem::new_simple_with_tokio` puts on its app logic. The
+            /// `Xilem::new_with_runtime` puts on its app logic. The
             /// body only clones signal handles, so nothing borrows from
             /// `self` anyway.
             #vis fn app_logic(&mut self) -> impl ::xilem::WidgetView<#name> + use<> {
@@ -265,7 +265,7 @@ pub fn emit_run_app(input: &RunAppInput) -> TokenStream {
             // Background signal writes request rebuilds through the pump.
             ::quoin::xilem_pump::install_notifier(&__quoin_ctx);
             let __quoin_state = #component::new(&__quoin_ctx);
-            ::xilem::Xilem::new_simple_with_tokio(
+            ::xilem::Xilem::new_with_runtime(
                 __quoin_state,
                 move |__quoin_app: &mut #component| #component::app_logic(__quoin_app),
                 #window_opts,

@@ -103,7 +103,7 @@ impl XilemContext {
 
     /// The tokio runtime backing this context.
     ///
-    /// `run_app!` shares it with the Xilem driver (`new_simple_with_tokio`)
+    /// `run_app!` shares it with the Xilem driver (`new_with_runtime`)
     /// so one runtime serves both the app's async work and the framework's.
     #[must_use]
     pub fn runtime(&self) -> Arc<Runtime> {
