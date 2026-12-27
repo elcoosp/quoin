@@ -16,6 +16,12 @@ version = 2
 # so scanning all transitive edges would mean forking upstreams on every
 # upstream warning instead of watching them.
 unmaintained = "workspace"
+# RUSTSEC-2026-0724 (zbus 5.19.0, local-peer D-Bus header DoS, fixed in 6.9.0):
+# the 5.19.0 edge is Linux-only and transitive — accesskit_unix 0.24.2 (via
+# gpui_platform_linux / gpui-kit) still pins `zbus = "5.19"` and no patched 5.x
+# release exists. The GPUI adapter is a desktop client, not a system service on
+# the bus. Drop this ignore once accesskit_unix moves to zbus 6.
+ignore = ["RUSTSEC-2026-0724"]
 
 [licenses]
 version = 2

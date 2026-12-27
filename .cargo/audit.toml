@@ -1,0 +1,9 @@
+# cargo audit policy (CI security-gates job runs `cargo audit`).
+# Mirrors the advisories-ignore in deny.toml.
+[advisories]
+# RUSTSEC-2026-0724 (zbus 5.19.0, local-peer D-Bus header DoS, fixed in 6.9.0):
+# Linux-only transitive edge via accesskit_unix 0.24.2 (gpui_platform_linux /
+# gpui-kit) which still pins `zbus = "5.19"`; no patched 5.x exists. The GPUI
+# adapter is a desktop client, not a system service on the bus. Remove once
+# accesskit_unix moves to zbus 6.
+ignore = ["RUSTSEC-2026-0724"]
