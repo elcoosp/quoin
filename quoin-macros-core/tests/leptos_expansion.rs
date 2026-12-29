@@ -141,3 +141,31 @@ fn component_unmount_hooks_lower_to_on_cleanup() {
         "on_unmount must lower to leptos::prelude::on_cleanup:\n{text}"
     );
 }
+
+#[test]
+fn virtual_list_with_render_lowers_to_a_scroll_driven_window() {
+    use quoin_macros_core::emit::render_leptos::emit_render;
+    use quoin_macros_core::render_ast::RenderNode;
+
+    let node: RenderNode = syn::parse2(quote::quote! {
+        virtual_list(items: rows, estimated_height: 32.0, render: |ix| rows[ix].clone())
+    })
+    .expect("virtual_list AST should parse");
+    let text = emit_render(&node).to_string();
+    assert!(
+        text.contains("virtual_list :: visible_range") && text.contains("spacer_offsets"),
+        "the lowering must window through the shared core math:\n{text}"
+    );
+    assert!(
+        text.contains("on : scroll"),
+        "one scroll listener drives the window:\n{text}"
+    );
+    assert!(
+        text.contains("RwSignal :: new"),
+        "the scroll offset lives in a Leptos signal:\n{text}"
+    );
+    assert!(
+        !text.contains("compile_error"),
+        "a render-bearing virtual_list must not emit a diagnostic:\n{text}"
+    );
+}

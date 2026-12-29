@@ -377,6 +377,56 @@ backends.
 
 ---
 
+## Phase 1.12: Web `virtual_list` Windowing (Current)
+
+**Goal:** Close the `virtual_list` half of the Phase 1.11 follow-up. The web
+emitters used to wrap the children in a scrollable `div` and render every
+row — correct but not virtual. With a `render:` closure the element now
+lowers to a scroll-driven window: one scroll listener stores the scroll
+offset, the framework-free window math in `quoin::virtual_list` computes the
+visible row range (with overscan), and spacer divs keep the scroll track the
+full list's height.
+
+### Milestones
+
+#### M1.12.1: Shared window math (`quoin::virtual_list`) ✅
+- [x] `quoin_core::virtual_list::visible_range(scroll_top, viewport_height,
+      row_height, item_count)` — half-open range of rows to render, with a
+      2-row `OVERSCAN` on both sides; clamps negative/NaN scroll to the top,
+      a zero-height viewport still renders the first row, and a non-positive
+      row height yields an empty range.
+- [x] `spacer_offsets(&window, row_height, item_count)` — the pixel padding
+      above and below the range that keeps the scrollbar the list's full
+      height; the window slides through a full-length scroll track.
+- [x] Unit tests pin the window arithmetic (9 cases: top, mid-scroll, end
+      clamp, negative/NaN, zero viewport, non-positive row height, spacers).
+
+#### M1.12.2: The web lowerings ✅
+- [x] Leptos: a `render:`-bearing `virtual_list` lowers to a scroll
+      container with one `on:scroll` listener (`scroll_top`/`client_height`
+      into two `RwSignal`s) and a reactive window computed from the shared
+      math; the render closure is inlined at its call site so the component
+      render closure stays `FnMut`. Without a `render:` closure the
+      historical static-children lowering is preserved.
+- [x] Dioxus: the same lowering with one `onscroll` listener filling two
+      `Signal`s and the window computed from the shared math.
+- [x] `docs/BACKEND-PARITY.md` documents the windowed web contract.
+
+#### M1.12.3: Gates ✅
+- [x] Expansion gates `leptos_expansion` / `dioxus_expansion` pin the
+      lowering: the shared `visible_range` + `spacer_offsets` calls, the one
+      scroll listener, the signal-backed scroll offset, and the clean
+      expansion.
+- [x] Trybuild compile gates `render_virtual_list_leptos_pass` /
+      `render_virtual_list_dioxus_pass` compile the emitted code against the
+      real framework stacks.
+
+**Follow-ups (next milestone candidates):** dioxus-desktop webview key
+routing (the desktop webview has a real window; the adapter's dependency
+graph does not reach it yet).
+
+---
+
 ## Phase 0: Foundation (Current)
 
 **Goal:** Implement the `quoin` core crate with the traits defined in the architecture specification, establish CI/CD, and publish initial development versions.

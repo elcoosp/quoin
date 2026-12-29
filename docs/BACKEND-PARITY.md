@@ -38,7 +38,7 @@ Status vocabulary:
 | skeleton_avatar   | `floem: native`                                 | `xilem: native`                                 | native               | native                 |
 | separator         | `floem: native` (1px rule)                      | `xilem: native` (1px rule)                      | native               | native                 |
 | scroll_area       | `floem: native` (`Scroll`)                      | `xilem: native` (`portal`)                      | native               | native                 |
-| virtual_list      | `floem: native` (`virtual_list`)                | `xilem: native` (`virtual_scroll`)              | native               | native                 |
+| virtual_list      | `floem: native` (`virtual_list`)                | `xilem: native` (`virtual_scroll`)              | native               | `web: windowed` — scroll-driven window over the item range (`quoin::virtual_list::visible_range`), one scroll listener, spacer divs for the full scroll track |
 | tabs              | `floem: native` (`tab` strip + `dyn_container`) | `xilem: native` (button strip + boxed pane)     | native               | native                 |
 | data_table        | `floem: partial` — rows rebuild through a `dyn_container`; no row-keyed diffing (the element contract has no row key) | `xilem: partial` — rows rebuild as a fresh Vec sequence each render | native (`gpui_component::DataTable`) | native (HTML table) |
 | dropdown_menu     | `floem: partial` — inline item column (matching the GPUI ghost-menu fallback); no portal overlay | `xilem: partial` — inline item column; no portal overlay | native (ghost menu) | native (details/summary or shadcn) |

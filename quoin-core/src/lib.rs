@@ -107,6 +107,7 @@ pub mod resource;
 pub mod signal;
 pub mod test_support;
 pub mod timer;
+pub mod virtual_list;
 
 pub use any_signal::AnySignal;
 pub use cancellation::{

@@ -156,3 +156,31 @@ fn component_unmount_hooks_lower_to_use_drop() {
         "on_unmount must lower to dioxus::prelude::use_drop:\n{text}"
     );
 }
+
+#[test]
+fn virtual_list_with_render_lowers_to_a_scroll_driven_window() {
+    use quoin_macros_core::emit::render_dioxus::emit_render;
+    use quoin_macros_core::render_ast::RenderNode;
+
+    let node: RenderNode = syn::parse2(quote::quote! {
+        virtual_list(items: rows, estimated_height: 32.0, render: |ix| rows[ix].clone())
+    })
+    .expect("virtual_list AST should parse");
+    let text = emit_render(&node).to_string();
+    assert!(
+        text.contains("virtual_list :: visible_range") && text.contains("spacer_offsets"),
+        "the lowering must window through the shared core math:\n{text}"
+    );
+    assert!(
+        text.contains("onscroll"),
+        "one scroll listener drives the window:\n{text}"
+    );
+    assert!(
+        text.contains("Signal :: new"),
+        "the scroll offset lives in a Dioxus signal:\n{text}"
+    );
+    assert!(
+        !text.contains("compile_error"),
+        "a render-bearing virtual_list must not emit a diagnostic:\n{text}"
+    );
+}
