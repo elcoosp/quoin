@@ -308,7 +308,7 @@ struct ScrollPolicy {
 
 struct ScrollState {
     element: ElementRef,
-    listening: bool,
+    listened: Option<nsh_core::NodeId>,
     last_key: Option<String>,
     policy: Option<ScrollPolicy>,
 }
@@ -317,45 +317,61 @@ thread_local! {
     static SCROLLS: RefCell<HashMap<String, ScrollState>> = RefCell::new(HashMap::new());
 }
 
-/// Renders a [`ScrollRestorationNode`]: a `scroll()` with a persistent
-/// [`ElementRef`] per `handle_id`. The listener is attached once per handle
-/// and saves offsets under the current key; a key change schedules a
-/// restore via `after_render`, so the scroll target exists when the offset
-/// is applied. `skip_once` suppresses that restore for the next key change.
+/// Renders a [`ScrollRestorationNode`]: a `scroll()` whose [`ElementRef`] is
+/// bound after this render commits, with a scroll listener attached to the
+/// node it names. The listener saves offsets under the current key; a key
+/// change schedules a restore via `after_render`, so the scroll target
+/// exists when the offset is applied. `skip_once` suppresses that restore
+/// for the next key change.
 pub(crate) fn render_scroll_restoration(node: ScrollRestorationNode) -> AnyElement {
     let handle_id = node.handle_id.clone();
-    let target = SCROLLS.with(|scrolls| {
-        scrolls
-            .borrow_mut()
+    // A fresh ref on each render: when the surrounding tree rebuilds, the
+    // new scroll node gets this ref attached during the commit while the
+    // previous element's release detaches the previous one. Reusing one ref
+    // across rebuilds would leave it unbound.
+    let target = element_ref();
+    SCROLLS.with(|scrolls| {
+        let mut scrolls = scrolls.borrow_mut();
+        let state = scrolls
             .entry(handle_id.clone())
             .or_insert_with(|| ScrollState {
-                element: element_ref(),
-                listening: false,
+                element: target,
+                listened: None,
                 last_key: None,
                 policy: None,
-            })
-            .element
-    });
-    SCROLLS.with(|scrolls| {
-        if let Some(state) = scrolls.borrow_mut().get_mut(&handle_id) {
-            state.policy = Some(ScrollPolicy {
-                current_key: Rc::clone(&node.current_key),
-                save_offset: Rc::clone(&node.save_offset),
             });
-        }
+        state.element = target;
+        state.policy = Some(ScrollPolicy {
+            current_key: Rc::clone(&node.current_key),
+            save_offset: Rc::clone(&node.save_offset),
+        });
     });
-    let listen_now = SCROLLS.with(|scrolls| {
-        let mut scrolls = scrolls.borrow_mut();
-        let state = scrolls.get_mut(&handle_id).expect("scroll state inserted");
-        if state.listening {
-            false
-        } else {
-            state.listening = true;
-            true
+    let listen_id = handle_id.clone();
+    after_render(move || {
+        let target = SCROLLS.with(|scrolls| {
+            scrolls.borrow().get(&listen_id).map(|state| state.element)
+        });
+        let Some(target) = target else {
+            return;
+        };
+        let Some(node_id) = target.node() else {
+            return;
+        };
+        let attach = SCROLLS.with(|scrolls| {
+            let mut scrolls = scrolls.borrow_mut();
+            let state = scrolls
+                .get_mut(&listen_id)
+                .expect("scroll state inserted");
+            if state.listened == Some(node_id) {
+                false
+            } else {
+                state.listened = Some(node_id);
+                true
+            }
+        });
+        if !attach {
+            return;
         }
-    });
-    if listen_now {
-        let listen_id = handle_id.clone();
         target.listen_scroll(move |event: &ScrollEvent| {
             let saver = SCROLLS.with(|scrolls| {
                 scrolls.borrow().get(&listen_id).and_then(|state| {
@@ -373,7 +389,7 @@ pub(crate) fn render_scroll_restoration(node: ScrollRestorationNode) -> AnyEleme
                 save_offset(&key, event.offset.y.0);
             }
         });
-    }
+    });
     let key = (node.current_key)();
     let changed = SCROLLS.with(|scrolls| {
         let mut scrolls = scrolls.borrow_mut();
@@ -388,7 +404,20 @@ pub(crate) fn render_scroll_restoration(node: ScrollRestorationNode) -> AnyEleme
         && !(node.skip_once)()
         && let Some(offset) = (node.saved_offset)(&key)
     {
-        after_render(move || target.scroll_to_offset(px(offset), false));
+        // Read the ref back after the commit: a later render of the same
+        // region in this round leaves its ref as the one bound.
+        let restore_id = handle_id.clone();
+        after_render(move || {
+            let target = SCROLLS.with(|scrolls| {
+                scrolls
+                    .borrow()
+                    .get(&restore_id)
+                    .map(|state| state.element)
+            });
+            if let Some(target) = target {
+                target.scroll_to_offset(px(offset), false);
+            }
+        });
     }
     scroll()
         .flex_1()
