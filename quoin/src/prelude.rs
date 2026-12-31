@@ -37,6 +37,9 @@ pub use quoin_dioxus::*;
 #[cfg(feature = "leptos")]
 pub use quoin_leptos::*;
 
+#[cfg(feature = "nsh")]
+pub use quoin_nsh::*;
+
 #[cfg(feature = "floem")]
 pub use quoin_floem::*;
 

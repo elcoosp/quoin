@@ -20,6 +20,7 @@ futures-core = "0.3"
 quoin-gpui      = { path = "../quoin-gpui",      optional = true, default-features = false }
 quoin-dioxus    = { path = "../quoin-dioxus",    optional = true }
 quoin-leptos    = { path = "../quoin-leptos",    optional = true }
+quoin-nsh       = { path = "../quoin-nsh",       optional = true }
 quoin-xilem     = { path = "../quoin-xilem",     optional = true }
 quoin-floem     = { path = "../quoin-floem",     optional = true }
 
@@ -53,6 +54,7 @@ gpui   = ["quoin-gpui/gpui", "dep:quoin-ui-gpui", "quoin-ui-gpui/gpui", "dep:quo
 gpui-fast = ["quoin-gpui/gpui-fast", "dep:quoin-ui-gpui", "quoin-ui-gpui/gpui-fast", "dep:quoin-macros", "quoin-macros?/gpui", "rsx", "gpui-rsx-classes"]
 dioxus = ["dep:quoin-dioxus", "dep:quoin-macros", "quoin-macros?/dioxus"]
 leptos = ["dep:quoin-leptos", "dep:quoin-macros", "quoin-macros?/leptos"]
+nsh    = ["dep:quoin-nsh"]
 xilem  = ["dep:quoin-xilem", "dep:quoin-macros", "quoin-macros?/xilem"]
 floem  = ["dep:quoin-floem", "dep:quoin-macros", "quoin-macros?/floem"]
 macros = ["dep:quoin-macros"]

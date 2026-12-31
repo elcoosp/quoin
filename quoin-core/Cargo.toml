@@ -34,6 +34,7 @@ default = []
 gpui = []
 dioxus = []
 leptos = []
+nsh = []
 xilem = []
 floem = []
 

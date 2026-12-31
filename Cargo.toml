@@ -6,6 +6,7 @@ members = [
     "examples/fetch-core",
     "examples/devtools-demo",
     "quoin-leptos",
+    "quoin-nsh",
     "quoin-dioxus",
     "quoin-gpui",
     "quoin-xilem",

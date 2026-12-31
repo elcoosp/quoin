@@ -1,0 +1,21 @@
+[package]
+documentation = "https://quoin-docs.vercel.app"
+
+readme = "../README.md"
+name = "quoin-nsh"
+keywords = ["reactive", "nsh", "ui", "state", "framework"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Native Shell (NSH) adapter for quoin reactive abstraction"
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+quoin-core = { path = "../quoin-core", default-features = false, features = ["nsh"] }
+nsh-core = "0.12"
+futures-channel = { version = "0.3", default-features = false, features = ["std"] }
+futures-util = { version = "0.3", default-features = false, features = ["std", "async-await"] }
+
+[lints]
+workspace = true

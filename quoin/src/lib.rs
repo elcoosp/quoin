@@ -30,21 +30,27 @@
     all(feature = "gpui", feature = "leptos"),
     all(feature = "gpui", feature = "xilem"),
     all(feature = "gpui", feature = "floem"),
+    all(feature = "gpui", feature = "nsh"),
     all(feature = "gpui", feature = "gpui-fast"),
     all(feature = "gpui-fast", feature = "dioxus"),
     all(feature = "gpui-fast", feature = "leptos"),
     all(feature = "gpui-fast", feature = "xilem"),
     all(feature = "gpui-fast", feature = "floem"),
+    all(feature = "gpui-fast", feature = "nsh"),
     all(feature = "dioxus", feature = "leptos"),
     all(feature = "dioxus", feature = "xilem"),
     all(feature = "dioxus", feature = "floem"),
+    all(feature = "dioxus", feature = "nsh"),
     all(feature = "leptos", feature = "xilem"),
     all(feature = "leptos", feature = "floem"),
+    all(feature = "leptos", feature = "nsh"),
     all(feature = "xilem", feature = "floem"),
+    all(feature = "xilem", feature = "nsh"),
+    all(feature = "floem", feature = "nsh"),
 ))]
 compile_error!(
     "Only one framework adapter feature may be enabled at a time. \
-     Choose exactly one: `gpui`, `gpui-fast`, `dioxus`, `leptos`, `xilem`, or `floem`."
+     Choose exactly one: `gpui`, `gpui-fast`, `dioxus`, `leptos`, `xilem`, `floem`, or `nsh`."
 );
 
 // ── Core re-exports (always available) ─────────────────────────────────────
@@ -94,6 +100,11 @@ pub use quoin_dioxus::*;
 
 #[cfg(feature = "leptos")]
 pub use quoin_leptos::*;
+
+// ── Native Shell (NSH) adapter ─────────────────────────────────────────────
+
+#[cfg(feature = "nsh")]
+pub use quoin_nsh::*;
 
 // ── Xilem adapter ──────────────────────────────────────────────────────────
 
