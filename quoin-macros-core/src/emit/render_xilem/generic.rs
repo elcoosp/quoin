@@ -21,7 +21,7 @@ pub(crate) fn flex_sequence(views: &[TokenStream], dir: FlexDir) -> TokenStream 
     } else {
         quote! { (#(#views,)* ) }
     };
-    quote! { ::xilem::view::flex(#axis, #inner) }
+    quote! { ::xilem::views::flex(#axis, #inner) }
 }
 
 fn chunked_flex(views: &[TokenStream], dir: FlexDir) -> TokenStream {
@@ -82,7 +82,7 @@ fn emit_text_element(el: &Element, tag: &str, ctx: &mut super::EmitterCtx) -> To
     let out = if tokens.len() > 1 {
         flex_sequence(&tokens, FlexDir::Column)
     } else if tokens.is_empty() {
-        quote! { ::xilem::view::sized_box(::xilem::view::label("")) }
+        quote! { ::xilem::views::sized_box(::xilem::views::label("")) }
     } else {
         tokens[0].clone()
     };
@@ -128,7 +128,7 @@ pub(crate) fn emit_container(
         let flex_tokens: Vec<TokenStream> =
             styles.as_ref().map_or_else(Vec::new, |s| s.flex.clone());
         let base = quote! {
-            ::xilem::view::flex(
+            ::xilem::views::flex(
                 #axis,
                 ::std::vec::Vec::from_iter(
                     (#children).into_iter().map(|__v| __v)
@@ -152,7 +152,7 @@ pub(crate) fn emit_container(
 
     let out = if kid_count == 0 {
         // An empty container is a zero-sized flex with no children.
-        let empty = quote! { ::xilem::view::sized_box(::xilem::view::label("")) };
+        let empty = quote! { ::xilem::views::sized_box(::xilem::views::label("")) };
         apply_box_styles(empty, styles.as_ref())
     } else if kid_count == 1 && !has_box {
         // Single child keeps its own type; diagnostics still wrap it.
@@ -182,7 +182,7 @@ fn apply_box_styles(base: TokenStream, styles: Option<&style::XilemStyles>) -> T
             if !s.box_chain.is_empty() {
                 let chain = &s.box_chain;
                 out = quote! {
-                    ::xilem::view::sized_box(#out)#(#chain)*
+                    ::xilem::views::sized_box(#out)#(#chain)*
                 };
             }
             style::wrap_errors(out, s)
@@ -194,7 +194,7 @@ fn apply_box_styles(base: TokenStream, styles: Option<&style::XilemStyles>) -> T
 fn apply_click(el: &Element, view: TokenStream, ctx: &mut super::EmitterCtx) -> TokenStream {
     if let Some(handler) = crate::emit::common::find_arg_expr(el, "on_click") {
         let action = super::handler::handler_to_button_cb(handler, ctx);
-        return quote! { ::xilem::view::button(#view, #action) };
+        return quote! { ::xilem::views::button(#view, #action) };
     }
     view
 }

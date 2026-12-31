@@ -24,7 +24,7 @@ pub(crate) fn emit_separator(el: &Element, ctx: &mut super::EmitterCtx) -> Token
     let _ = ctx;
     let class = find_arg_string(el, "class");
     let rule = quote! {
-        ::xilem::view::sized_box(::xilem::view::label(""))
+        ::xilem::views::sized_box(::xilem::views::label(""))
             .height(::xilem::masonry::layout::Dim::Fixed(
                 ::xilem::masonry::layout::Length::px(1.0),
             ))
@@ -38,7 +38,7 @@ pub(crate) fn emit_separator(el: &Element, ctx: &mut super::EmitterCtx) -> Token
             let mut out = rule;
             if !lowered.box_chain.is_empty() {
                 let chain = &lowered.box_chain;
-                out = quote! { ::xilem::view::sized_box(#out)#(#chain)* };
+                out = quote! { ::xilem::views::sized_box(#out)#(#chain)* };
             }
             style::wrap_errors(out, &lowered)
         }
@@ -89,7 +89,7 @@ fn emit_toggle(el: &Element, ctx: &mut super::EmitterCtx, switch: bool) -> Token
                 let __value = ::core::clone::Clone::clone(&(#checked_expr));
                 #handler_setup
                 let __cb_value = ::core::clone::Clone::clone(&__value);
-                ::xilem::view::switch(
+                ::xilem::views::switch(
                     ::quoin::Signal::get(&__value),
                     move |__s, __new: bool| {
                         let _ = __s;
@@ -106,7 +106,7 @@ fn emit_toggle(el: &Element, ctx: &mut super::EmitterCtx, switch: bool) -> Token
                 let __value = ::core::clone::Clone::clone(&(#checked_expr));
                 #handler_setup
                 let __cb_value = ::core::clone::Clone::clone(&__value);
-                ::xilem::view::checkbox(
+                ::xilem::views::checkbox(
                     #label,
                     ::quoin::Signal::get(&__value),
                     move |__s, __new: bool| {
@@ -136,7 +136,7 @@ fn emit_toggle(el: &Element, ctx: &mut super::EmitterCtx, switch: bool) -> Token
             let mut out = view;
             if !lowered.box_chain.is_empty() {
                 let chain = &lowered.box_chain;
-                out = quote! { ::xilem::view::sized_box(#out)#(#chain)* };
+                out = quote! { ::xilem::views::sized_box(#out)#(#chain)* };
             }
             style::wrap_errors(out, &lowered)
         }
@@ -174,7 +174,7 @@ pub(crate) fn emit_slider(el: &Element, ctx: &mut super::EmitterCtx) -> TokenStr
     let base = quote! {
         {
             #handler_setup
-            ::xilem::view::slider(
+            ::xilem::views::slider(
                 #min_expr,
                 #max_expr,
                 ::core::clone::Clone::clone(&(#value_expr)),
@@ -211,11 +211,11 @@ pub(crate) fn emit_scroll_area(
         kids.push(emit_node(child, ctx, inside_for));
     }
     let child = match kids.len() {
-        0 => quote! { ::xilem::view::sized_box(::xilem::view::label("")) },
+        0 => quote! { ::xilem::views::sized_box(::xilem::views::label("")) },
         1 => kids[0].clone(),
         _ => generic::flex_sequence(&kids, quoin_style::FlexDir::Column),
     };
-    let scrolled = quote! { ::xilem::view::portal(#child) };
+    let scrolled = quote! { ::xilem::views::portal(#child) };
     match find_arg_string(el, "class") {
         Some(class) => {
             let saved = ctx.text.clone();
@@ -224,7 +224,7 @@ pub(crate) fn emit_scroll_area(
             let mut out = scrolled;
             if !lowered.box_chain.is_empty() {
                 let chain = &lowered.box_chain;
-                out = quote! { ::xilem::view::sized_box(#out)#(#chain)* };
+                out = quote! { ::xilem::views::sized_box(#out)#(#chain)* };
             }
             style::wrap_errors(out, &lowered)
         }
@@ -242,7 +242,7 @@ pub(crate) fn emit_virtual_list(el: &Element, ctx: &mut super::EmitterCtx) -> To
     let items_fallback: syn::Expr = syn::parse_quote!(::std::vec::Vec::<()>::new());
     let items_expr = find_arg_expr(el, "items").unwrap_or(&items_fallback);
     let _item_height = find_arg_f32(el, "estimated_height").unwrap_or(32.0);
-    let render_fallback: syn::Expr = syn::parse_quote!((|__ix: usize| ::xilem::view::label("")));
+    let render_fallback: syn::Expr = syn::parse_quote!((|__ix: usize| ::xilem::views::label("")));
     let render_expr = find_arg_expr(el, "render").unwrap_or(&render_fallback);
 
     // The render closure is `Fn(&mut State, usize) -> ChildView`; captures
@@ -263,7 +263,7 @@ pub(crate) fn emit_virtual_list(el: &Element, ctx: &mut super::EmitterCtx) -> To
     quote! {
         {
             #(#render_shadows)*
-            ::xilem::view::virtual_scroll(
+            ::xilem::views::virtual_scroll(
                 (#items_expr).len(),
                 #render_expr,
             )
@@ -280,7 +280,7 @@ pub(crate) fn emit_progress(el: &Element, _ctx: &mut super::EmitterCtx) -> Token
     let value_expr = find_arg_expr(el, "value").unwrap_or(&value_fallback);
     let max_expr = find_arg_expr(el, "max").unwrap_or(&max_fallback);
     quote! {
-        ::xilem::view::slider(
+        ::xilem::views::slider(
             0.0,
             #max_expr,
             ::core::clone::Clone::clone(&(#value_expr)),
@@ -314,7 +314,7 @@ pub(crate) fn emit_tabs(
                 tab_kids.push(emit_node(tab_child, ctx, inside_for));
             }
             bodies.push(match tab_kids.len() {
-                0 => quote! { ::xilem::view::sized_box(::xilem::view::label("")) },
+                0 => quote! { ::xilem::views::sized_box(::xilem::views::label("")) },
                 1 => tab_kids[0].clone(),
                 _ => generic::flex_sequence(&tab_kids, quoin_style::FlexDir::Column),
             });
@@ -328,7 +328,7 @@ pub(crate) fn emit_tabs(
         .map(|index| {
             let lit = proc_macro2::Literal::usize_unsuffixed(index);
             quote! {
-                ::xilem::view::text_button(
+                ::xilem::views::text_button(
                     LABELS[#lit],
                     move |__s| {
                         let _ = __s;
@@ -355,7 +355,7 @@ pub(crate) fn emit_tabs(
             let __active: usize = ::quoin::Signal::get(&(#active_expr));
             match __active.min(#tab_count.saturating_sub(1)) {
                 #(#content_arms)*
-                _ => ::xilem::view::sized_box(::xilem::view::label("")).boxed(),
+                _ => ::xilem::views::sized_box(::xilem::views::label("")).boxed(),
             }
         }
     };
@@ -369,7 +369,7 @@ pub(crate) fn emit_tabs(
             let mut out = whole;
             if !lowered.box_chain.is_empty() {
                 let chain = &lowered.box_chain;
-                out = quote! { ::xilem::view::sized_box(#out)#(#chain)* };
+                out = quote! { ::xilem::views::sized_box(#out)#(#chain)* };
             }
             style::wrap_errors(out, &lowered)
         }
@@ -397,14 +397,14 @@ pub(crate) fn emit_data_table(el: &Element, ctx: &mut super::EmitterCtx) -> Toke
         {
             let label = find_arg_string(col, "label").unwrap_or_default();
             header_cells.push(quote! {
-                ::xilem::view::label(#label)
+                ::xilem::views::label(#label)
                     .color(::quoin::xilem_theme::muted_foreground_text())
             });
             match find_arg_expr(col, "render") {
                 Some(render_expr) => {
                     row_cells.push(quote! { (#render_expr)(&__row) });
                 }
-                None => row_cells.push(quote! { ::xilem::view::label("") }),
+                None => row_cells.push(quote! { ::xilem::views::label("") }),
             }
         }
     }
@@ -418,7 +418,7 @@ pub(crate) fn emit_data_table(el: &Element, ctx: &mut super::EmitterCtx) -> Toke
             .into_iter()
             .map(move |__row| {
                 let __row = ::core::clone::Clone::clone(&__row);
-                ::xilem::view::flex(
+                ::xilem::views::flex(
                     ::xilem::kurbo::Axis::Horizontal,
                     (#(#cells,)*),
                 )
@@ -435,7 +435,7 @@ pub(crate) fn emit_data_table(el: &Element, ctx: &mut super::EmitterCtx) -> Toke
             let mut out = whole;
             if !lowered.box_chain.is_empty() {
                 let chain = &lowered.box_chain;
-                out = quote! { ::xilem::view::sized_box(#out)#(#chain)* };
+                out = quote! { ::xilem::views::sized_box(#out)#(#chain)* };
             }
             style::wrap_errors(out, &lowered)
         }
@@ -460,7 +460,7 @@ pub(crate) fn emit_dropdown_menu(el: &Element, ctx: &mut super::EmitterCtx) -> T
                 quote! { move |__s| { let _ = __s; } }
             };
             items.push(quote! {
-                ::xilem::view::text_button(#label, #action)
+                ::xilem::views::text_button(#label, #action)
             });
         }
     }
@@ -476,7 +476,7 @@ pub(crate) fn emit_dropdown_menu(el: &Element, ctx: &mut super::EmitterCtx) -> T
             let mut out = stack;
             if !lowered.box_chain.is_empty() {
                 let chain = &lowered.box_chain;
-                out = quote! { ::xilem::view::sized_box(#out)#(#chain)* };
+                out = quote! { ::xilem::views::sized_box(#out)#(#chain)* };
             }
             style::wrap_errors(out, &lowered)
         }
@@ -497,12 +497,12 @@ pub(crate) fn emit_badge(
         kids.push(emit_node(child, ctx, inside_for));
     }
     let content = match kids.len() {
-        0 => quote! { ::xilem::view::label("") },
+        0 => quote! { ::xilem::views::label("") },
         1 => kids[0].clone(),
         _ => generic::flex_sequence(&kids, quoin_style::FlexDir::Row),
     };
     let badge = quote! {
-        ::xilem::view::sized_box(#content)
+        ::xilem::views::sized_box(#content)
             .padding(::xilem::masonry::properties::Padding::all(
                 ::xilem::masonry::layout::Length::px(4.0),
             ))
@@ -517,7 +517,7 @@ pub(crate) fn emit_badge(
             let mut out = badge;
             if !lowered.box_chain.is_empty() {
                 let chain = &lowered.box_chain;
-                out = quote! { ::xilem::view::sized_box(#out)#(#chain)* };
+                out = quote! { ::xilem::views::sized_box(#out)#(#chain)* };
             }
             style::wrap_errors(out, &lowered)
         }
@@ -530,7 +530,7 @@ pub(crate) fn emit_skeleton(el: &Element, ctx: &mut super::EmitterCtx) -> TokenS
     let _ = el;
     let _ = ctx;
     quote! {
-        ::xilem::view::sized_box(::xilem::view::label(""))
+        ::xilem::views::sized_box(::xilem::views::label(""))
             .width(::xilem::masonry::layout::Dim::Stretch)
             .height(::xilem::masonry::layout::Dim::Fixed(
                 ::xilem::masonry::layout::Length::px(16.0),

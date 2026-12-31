@@ -33,12 +33,12 @@ fn macro_view() -> impl xilem::WidgetView<AppState> {
 /// (see `quoin-macros-core/tests/xilem_expansion.rs` for the shape checks).
 fn hand_view() -> impl xilem::WidgetView<AppState> {
     use xilem::style::Style as _;
-    xilem::view::sized_box(
-        xilem::view::flex(
+    xilem::views::sized_box(
+        xilem::views::flex(
             xilem::kurbo::Axis::Vertical,
             (
-                xilem::view::label("Counter").text_size(24f32),
-                xilem::view::label("Static text"),
+                xilem::views::label("Counter").text_size(24f32),
+                xilem::views::label("Static text"),
             ),
         )
         .gap(xilem::masonry::layout::Length::px(8f64)),

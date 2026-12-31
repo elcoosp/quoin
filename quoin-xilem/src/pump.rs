@@ -21,8 +21,9 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use xilem::WidgetView;
-use xilem::core::{MessageProxy, MessageResult, fork};
-use xilem::view::{canvas, worker};
+use xilem::core::views::fork;
+use xilem::core::{MessageProxy, MessageResult};
+use xilem::views::{canvas, worker};
 
 /// The pump message: content-free, `AnyDebug + Send`.
 #[derive(Debug)]
@@ -72,7 +73,7 @@ pub fn install_notifier(ctx: &crate::XilemContext) {
 /// zero-cost `worker` view that wires the proxy and drives rebuilds).
 ///
 /// `worker` itself is a side-effect-only view (`Element = NoElement`), so it
-/// is [`fork`](xilem::core::fork)ed with a zero-size [`canvas`] widget — the
+/// is [`fork`](xilem::core::views::fork)ed with a zero-size [`canvas`] widget — the
 /// canvas paints nothing and occupies no space, while the worker runs
 /// alongside it inside the widget tree.
 #[must_use]

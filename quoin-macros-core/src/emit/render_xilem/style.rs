@@ -119,7 +119,7 @@ pub(crate) fn push_decl(
             };
             let ident = proc_macro2::Ident::new(variant, proc_macro2::Span::call_site());
             flex.push(quote! {
-                .main_axis_alignment(::xilem::view::MainAxisAlignment::#ident)
+                .main_axis_alignment(::xilem::views::MainAxisAlignment::#ident)
             });
             true
         }
@@ -133,7 +133,7 @@ pub(crate) fn push_decl(
             };
             let ident = proc_macro2::Ident::new(variant, proc_macro2::Span::call_site());
             flex.push(quote! {
-                .cross_axis_alignment(::xilem::view::CrossAxisAlignment::#ident)
+                .cross_axis_alignment(::xilem::views::CrossAxisAlignment::#ident)
             });
             true
         }

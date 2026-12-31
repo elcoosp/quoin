@@ -201,7 +201,7 @@ pub(crate) const MAX_TUPLE_ARITY: usize = 12;
 pub(crate) fn emit_node(node: &RenderNode, ctx: &mut EmitterCtx, inside_for: bool) -> TokenStream {
     match node {
         RenderNode::Element(el) => emit_element(el, ctx, inside_for),
-        RenderNode::Text(t) => text_leaf(quote! { ::xilem::view::label(#t) }, ctx),
+        RenderNode::Text(t) => text_leaf(quote! { ::xilem::views::label(#t) }, ctx),
         RenderNode::Expr(e) => {
             // The expression is evaluated eagerly per rebuild; its captures
             // still need the top-of-pass clones so several consumers can
@@ -210,7 +210,7 @@ pub(crate) fn emit_node(node: &RenderNode, ctx: &mut EmitterCtx, inside_for: boo
             for ident in &idents {
                 ctx.capture(ident);
             }
-            text_leaf(quote! { ::xilem::view::label(#e) }, ctx)
+            text_leaf(quote! { ::xilem::views::label(#e) }, ctx)
         }
         RenderNode::If(if_node) => control_flow::emit_if(if_node, ctx),
         RenderNode::For(for_node) => control_flow::emit_for(for_node, ctx),

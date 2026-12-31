@@ -50,7 +50,7 @@ pub(crate) fn emit_input(el: &Element, ctx: &mut super::EmitterCtx) -> TokenStre
             let __value = ::core::clone::Clone::clone(&(#value_expr));
             #handler_setup
             let __cb_value = ::core::clone::Clone::clone(&__value);
-            ::xilem::view::text_input(
+            ::xilem::views::text_input(
                 ::quoin::Signal::get(&__value),
                 move |__s, __new: String| {
                     let _ = __s;
@@ -69,7 +69,7 @@ pub(crate) fn emit_input(el: &Element, ctx: &mut super::EmitterCtx) -> TokenStre
             let mut out = base;
             if !lowered.box_chain.is_empty() {
                 let chain = &lowered.box_chain;
-                out = quote! { ::xilem::view::sized_box(#out)#(#chain)* };
+                out = quote! { ::xilem::views::sized_box(#out)#(#chain)* };
             }
             style::wrap_errors(out, &lowered)
         }

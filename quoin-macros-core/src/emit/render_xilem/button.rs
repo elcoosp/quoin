@@ -45,9 +45,9 @@ pub(crate) fn emit_button(
 
     let base = if el.children.is_empty() {
         // `label:` argument (literal or expression): the styled text button.
-        quote! { ::xilem::view::text_button(#child, #handler) }
+        quote! { ::xilem::views::text_button(#child, #handler) }
     } else {
-        quote! { ::xilem::view::button(#child, #handler) }
+        quote! { ::xilem::views::button(#child, #handler) }
     };
 
     // Style the button's inner content (text styles cascade to the label
@@ -61,7 +61,7 @@ pub(crate) fn emit_button(
             let mut out = base;
             if !lowered.box_chain.is_empty() {
                 let chain = &lowered.box_chain;
-                out = quote! { ::xilem::view::sized_box(#out)#(#chain)* };
+                out = quote! { ::xilem::views::sized_box(#out)#(#chain)* };
             }
             style::wrap_errors(out, &lowered)
         }

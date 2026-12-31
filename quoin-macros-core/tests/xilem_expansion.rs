@@ -32,7 +32,7 @@ fn static_counter_tree_expands_without_boxing() {
     }
     // Static children use the native flex tuple.
     assert!(
-        text.contains(":: xilem :: view :: flex"),
+        text.contains(":: xilem :: views :: flex"),
         "expected flex in:\n{text}"
     );
     // The dynamic text is evaluated eagerly (no closure), per the plan.
@@ -191,7 +191,7 @@ fn component_expands_to_struct_new_and_app_logic() {
         "new creates the signals from a context:\n{text}"
     );
     assert!(
-        text.contains("fn app_logic") && text.contains("view :: flex"),
+        text.contains("fn app_logic") && text.contains("views :: flex"),
         "app_logic renders the tree:\n{text}"
     );
     assert!(

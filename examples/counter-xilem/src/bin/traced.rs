@@ -65,7 +65,7 @@ fn main() -> Result<(), winit::error::EventLoopError> {
 
             // The pump view rides along in the tree; the counter UI is the
             // same quoin_render! source the other backends render.
-            xilem::view::flex(
+            xilem::views::flex(
                 xilem::kurbo::Axis::Vertical,
                 (xilem_pump::pump_view(), quoin_render! {
                     div(class: "flex flex-col gap-2 p-4") {

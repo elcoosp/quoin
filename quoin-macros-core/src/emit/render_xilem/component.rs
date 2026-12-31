@@ -188,7 +188,7 @@ pub fn emit_component(ast: &ComponentAst) -> TokenStream {
                 // The pump rides along as a zero-size sibling of the app's
                 // root view (xilem::core::fork would require the alongside
                 // half to be element-free, which pump_view's canvas is not).
-                ::xilem::view::flex(
+                ::xilem::views::flex(
                     ::xilem::kurbo::Axis::Vertical,
                     (
                         ::quoin::xilem_pump::pump_view::<#name>(),
@@ -265,13 +265,15 @@ pub fn emit_run_app(input: &RunAppInput) -> TokenStream {
             // Background signal writes request rebuilds through the pump.
             ::quoin::xilem_pump::install_notifier(&__quoin_ctx);
             let __quoin_state = #component::new(&__quoin_ctx);
-            ::xilem::Xilem::new_with_runtime(
-                __quoin_state,
-                move |__quoin_app: &mut #component| #component::app_logic(__quoin_app),
-                #window_opts,
-                __quoin_runtime,
+            ::xilem::XilemApp::run(
+                ::xilem::XilemAppParams::new_with_runtime(
+                    __quoin_state,
+                    move |__quoin_app: &mut #component| #component::app_logic(__quoin_app),
+                    #window_opts,
+                    __quoin_runtime,
+                ),
+                ::xilem::EventLoop::with_user_event(),
             )
-            .run_in(::xilem::EventLoop::with_user_event())
         }
     }
 }
