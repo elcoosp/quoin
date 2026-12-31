@@ -11,7 +11,13 @@ description = "Native Shell (NSH) adapter for quoin reactive abstraction"
 license.workspace = true
 repository.workspace = true
 
+[features]
+default = ["ui"]
+ui = ["dep:quoin-ui", "dep:quoin-ui-nsh"]
+
 [dependencies]
+quoin-ui = { path = "../quoin-ui", optional = true }
+quoin-ui-nsh = { path = "../quoin-ui-nsh", optional = true }
 quoin-core = { path = "../quoin-core", default-features = false, features = ["nsh"] }
 nsh-core = "0.12"
 futures-channel = { version = "0.3", default-features = false, features = ["std"] }

@@ -1,0 +1,23 @@
+[package]
+documentation = "https://quoin-docs.vercel.app"
+
+readme = "../README.md"
+name = "quoin-ui-nsh"
+keywords = ["reactive", "ui", "nsh", "state", "components"]
+version = "0.1.0"
+edition = "2024"
+description = "Native Shell (NSH) backend for quoin-ui Universal Component Protocol"
+license = "MIT"
+repository = "https://github.com/elcoosp/quoin"
+
+[dependencies]
+quoin-ui = { path = "../quoin-ui" }
+nsh-core = "0.12"
+nsh-base = { version = "0.12", default-features = false }
+
+[dev-dependencies]
+nsh-engine = { version = "0.12", default-features = false }
+nsh-testing = { version = "0.12", default-features = false }
+
+[lints]
+workspace = true

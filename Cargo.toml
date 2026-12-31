@@ -20,6 +20,7 @@ members = [
     "quoin-style",
     "quoin-ui",
     "quoin-ui-gpui",
+    "quoin-ui-nsh",
     "quoin-testkit",
     "quoin-devtools",
     "interop-tests",

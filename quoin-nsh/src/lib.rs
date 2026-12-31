@@ -248,6 +248,33 @@ impl RawTask for NshAbortTask {
 /// was aborted. Dropping the handle without detaching cancels the task.
 pub type NshJoinHandle<T> = SharedJoinHandle<T, NshAbortTask>;
 
+/// A dynamic NSH region that renders a [`quoin_ui::Node`] tree.
+///
+/// `f` builds the tree; every NSH signal read while it runs (through a
+/// [`NshSignal`], which is what quoin state holds on this backend) is
+/// tracked, so the region rebuilds the tree — and only the region — when one
+/// of them changes. Node ids become element keys, so NSH keeps the focus,
+/// scroll and input state of elements whose id did not change.
+///
+/// ```ignore
+/// #[nsh_core::element::component]
+/// fn Panel(_: PanelProps, cx: Scope<NoEvent>) -> impl IntoElement {
+///     let quoin = NshContext::new();
+///     let count = quoin.create_signal(0_u32);
+///     quoin_nsh::panel(move || {
+///         quoin_ui::Node::text(format!("Count: {}", count.get()))
+///     })
+/// }
+/// ```
+#[cfg(feature = "ui")]
+#[must_use]
+pub fn panel<F>(f: F) -> nsh_core::element::AnyElement
+where
+    F: Fn() -> quoin_ui::Node + 'static,
+{
+    nsh_core::element::dynamic(move || quoin_ui_nsh::render(f()))
+}
+
 /// The NSH app root for component `C` (default props): the value
 /// `platform::run_app(AppSource::Rust(..), ..)` takes on the desktop hosts.
 #[must_use]
@@ -336,6 +363,15 @@ mod tests {
             assert_eq!(*seen.borrow(), ["a".to_owned()]);
             raw.set("b".to_owned());
             assert_eq!(*seen.borrow(), ["a".to_owned(), "b".to_owned()]);
+            owner.dispose();
+        });
+    }
+
+    #[cfg(feature = "ui")]
+    #[test]
+    fn panel_builds_a_dynamic_region_from_a_node_tree() {
+        with_runtime(|| {
+            let (owner, _element) = create_root(|| super::panel(|| quoin_ui::Node::text("hello")));
             owner.dispose();
         });
     }
